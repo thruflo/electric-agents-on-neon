@@ -16,17 +16,23 @@
     "ds:smoke": "bash scripts/ds-smoke.sh",
     "smoke:local": "bash scripts/smoke-local.sh",
     "register": "tsx --env-file=.env scripts/register.ts",
-    "smoke:walkthrough": "bash scripts/smoke-walkthrough.sh"
+    "smoke:walkthrough": "bash scripts/smoke-walkthrough.sh",
+    "smoke:horton": "bash scripts/smoke-horton.sh",
+    "build:fn": "tsx scripts/build-fn.ts"
   },
   "devDependencies": {
     "@electric-ax/agents-runtime": "^0.6.3",
     "@electric-ax/agents-server": "^0.6.4",
     "@types/node": "^24.0.0",
     "electric-ax": "^0.2.23",
+    "esbuild": "^0.25.12",
     "tsx": "^4.23.15",
     "typescript": "^5.8.3"
   },
   "dependencies": {
+    "@electric-ax/agents": "0.6.3",
+    "@mariozechner/pi-agent-core": "^0.70.6",
+    "@mariozechner/pi-ai": "^0.70.6",
     "@neon/config": "^1.14.18",
     "@neon/durable-streams": "0.0.1",
     "@neon/env": "^2.1.21",

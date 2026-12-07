@@ -20,13 +20,20 @@ export default defineConfig({
       },
     },
     // Agent handler Functions. TUNNEL_URL (agents-server's public URL) changes on every `pnpm dev`:
-    // `pnpm register` redeploys walkthrough with the current value (neon functions deploy --env).
+    // `pnpm register` redeploys walkthrough and horton with the current value (neon functions deploy --env).
     walkthrough: {
       name: "Walkthrough agents",
       source: "./functions/walkthrough/index.ts",
       env: { TUNNEL_URL: process.env.TUNNEL_URL! },
     },
-    horton: { name: "Horton + worker", source: "./functions/horton/index.ts" },
+    // Horton + worker. Custom bundler (scripts/build-fn.ts): neon's esbuild step can't handle jsdom's
+    // load-time file reads or a createRequire'd dep in agents-runtime.
+    horton: {
+      name: "Horton + worker",
+      source: "./functions/horton/index.ts",
+      bundler: async () => (await import("./scripts/build-fn.ts")).buildFunction("horton"),
+      env: { TUNNEL_URL: process.env.TUNNEL_URL! },
+    },
   },
   triggers: {
     "durable-streams-maintenance": {
