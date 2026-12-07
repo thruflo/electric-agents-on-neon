@@ -8,3 +8,4 @@ dist/
 logs/
 .build/
 docs/
+STATUS*.md

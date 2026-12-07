@@ -57,4 +57,8 @@ pnpm smoke:walkthrough   # ~4 min: manager -> judge -> 2 assistants -> verdict. 
 - `examples/agents-walkthrough`: from electric `main`, on the published `@electric-ax/agents-runtime`.
 - `packages/agents-server-ui`: the "Neon Agents" console, vendored from electric `main`. Its collections are on Neon
   Realtime with queries sealed by `scripts/seal-server.mjs`.
-- `patches/`: pnpm patches. `STATUS.md` has the reasons, the deviations and the build log.
+- `patches/`: pnpm patches.
+  - `@neon/durable-streams` adds the per-item `headers.offset` to JSON reads, which agents-runtime relies on.
+    Without it, child-finished wakes get read as the old inbox message.
+  - `@electric-ax/agents-runtime` wraps child subqueries in `include()` for TanStack DB 1.0 (console timelines).
+    It falls back to the old behaviour on 0.6, which is what the Functions run.
