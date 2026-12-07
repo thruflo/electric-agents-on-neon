@@ -1,0 +1,26 @@
+# Neon Agents (POC)
+
+Electric Agents on Neon: agent handlers run as Neon Functions, streams run on the Neon Durable Streams
+Function, and only the agents-server (scheduler) runs locally behind a cloudflared quick tunnel.
+Plan: `docs/PLAN.md`; progress: `STATUS.md`.
+
+## Layout
+- `neon.ts`: Neon config (DS Function + maintenance trigger, bucket `durable-streams`, Realtime, AI Gateway,
+  Functions `walkthrough` and `horton`).
+- `functions/durablestreams`: the `durable-streams` template, unmodified.
+- `functions/walkthrough`, `functions/horton`: agent handler Functions.
+- `examples/agents-walkthrough`: copied from electric `main`, on published `@electric-ax/agents-runtime`.
+- `scripts/`: DS token/migrate/smoke, Function URL lookup, dev up.
+
+## Setup
+Requires Node 24, pnpm, the Neon CLI (dir is `neon link`ed), cloudflared. Fill `.env` (see `.env.example`), then:
+
+```sh
+pnpm i
+pnpm ds:token       # DURABLE_STREAMS_TOKEN -> .env
+pnpm neon:deploy    # neon deploy --env .env
+pnpm fn:urls        # DS_URL, WALKTHROUGH_URL, HORTON_URL -> .env
+pnpm ds:migrate     # once: durable_streams schema
+pnpm ds:smoke       # curl create/append/read against the deployed DS Function
+pnpm dev            # seal endpoint + tunnel (TUNNEL_URL -> .env) + agents-server on :4437
+```

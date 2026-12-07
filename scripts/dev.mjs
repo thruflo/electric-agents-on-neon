@@ -1,0 +1,64 @@
+// Dev up: seal endpoint (stub) + cloudflared quick tunnel + local agents-server.
+// Writes TUNNEL_URL to .env. Requires DS_URL + DURABLE_STREAMS_TOKEN in .env (pnpm ds:token, pnpm fn:urls).
+// Step 2 completes the agents-server wiring; step 4 fills in the seal endpoint.
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { ENV_PATH, upsertEnv } from './env-file.mjs';
+
+process.loadEnvFile(ENV_PATH);
+const AGENTS_PORT = Number(process.env.AGENTS_PORT ?? 4437);
+const SEAL_PORT = Number(process.env.SEAL_PORT ?? 4438);
+const children = [];
+
+function run(name, cmd, args, env) {
+  const child = spawn(cmd, args, { env: env ?? process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const log = (buf) => process.stdout.write(buf.toString().replace(/^(?=.)/gm, `[${name}] `));
+  child.stdout.on('data', log);
+  child.stderr.on('data', log);
+  child.on('exit', (code) => console.log(`[${name}] exited ${code}`));
+  children.push(child);
+  return child;
+}
+
+// 1. Seal endpoint (stub until step 4: will seal Realtime queries with NEON_REALTIME_SECRET).
+createServer((req, res) => {
+  res.writeHead(501, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
+  res.end(JSON.stringify({ error: 'seal endpoint not implemented yet' }));
+}).listen(SEAL_PORT, () => console.log(`[seal] http://localhost:${SEAL_PORT}`));
+
+// 2. Quick tunnel to the agents-server, so Neon Functions can call it back.
+const tunnelUrl = await new Promise((resolve, reject) => {
+  const t = run('tunnel', 'cloudflared', ['tunnel', '--no-autoupdate', '--protocol', 'http2', '--url', `http://localhost:${AGENTS_PORT}`]);
+  const onData = (buf) => {
+    const m = buf.toString().match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
+    if (m) resolve(m[0]);
+  };
+  t.stderr.on('data', onData);
+  t.stdout.on('data', onData);
+  t.on('exit', () => reject(new Error('cloudflared exited before printing a URL')));
+});
+upsertEnv({ TUNNEL_URL: tunnelUrl });
+console.log(`[tunnel] TUNNEL_URL=${tunnelUrl} (written to .env)`);
+
+// 3. agents-server (published npm bin). No ELECTRIC_URL: we run without Electric.
+const { ELECTRIC_URL, ELECTRIC_AGENTS_ELECTRIC_URL, ...rest } = process.env;
+// Run the bin via its realpath: its `import.meta.url === argv[1]` main guard never fires through
+// pnpm's symlinked node_modules/.bin shim (it exits 0 silently).
+const serverBin = realpathSync(fileURLToPath(new URL('../node_modules/@electric-ax/agents-server/dist/entrypoint.js', import.meta.url)));
+run('agents-server', process.execPath, [serverBin], {
+  ...rest,
+  ELECTRIC_AGENTS_PORT: String(AGENTS_PORT),
+  ELECTRIC_AGENTS_DATABASE_URL: process.env.DATABASE_URL_UNPOOLED, // uses LISTEN
+  ELECTRIC_AGENTS_DURABLE_STREAMS_URL: process.env.DS_URL,
+  ELECTRIC_AGENTS_DURABLE_STREAMS_BEARER: process.env.DURABLE_STREAMS_TOKEN,
+  ELECTRIC_AGENTS_BASE_URL: tunnelUrl,
+});
+
+const stop = () => {
+  for (const c of children) c.kill('SIGTERM');
+  process.exit(0);
+};
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);

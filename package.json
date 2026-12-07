@@ -1,0 +1,32 @@
+{
+  "name": "neon-agents",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --if-present typecheck && tsc --noEmit -p tsconfig.json",
+    "ds:migrate": "node --env-file=.env scripts/ds-migrate.mjs",
+    "ds:token": "node scripts/ds-token.mjs",
+    "neon:deploy": "neon deploy --env .env",
+    "dev": "node scripts/dev.mjs",
+    "fn:urls": "node scripts/fn-urls.mjs",
+    "ds:smoke": "bash scripts/ds-smoke.sh"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.3",
+    "@electric-ax/agents-server": "^0.6.4",
+    "electric-ax": "^0.2.23"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.18",
+    "@neon/durable-streams": "0.0.1",
+    "@neon/env": "^2.1.21",
+    "@neon/functions": "0.11.0",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1"
+  }
+}
