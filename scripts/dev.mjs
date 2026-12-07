@@ -1,19 +1,22 @@
-// Dev up: seal endpoint (stub) + cloudflared quick tunnel + local agents-server.
+// Dev up: seal endpoint + cloudflared quick tunnel + local agents-server.
 // Writes TUNNEL_URL to .env. Requires DS_URL + DURABLE_STREAMS_TOKEN in .env (pnpm ds:token, pnpm fn:urls).
-// Step 2 completes the agents-server wiring; step 4 fills in the seal endpoint.
+// The console UI (packages/agents-server-ui/dist, build with `pnpm ui:build`) is served by the
+// agents-server at /__agent_ui/; it resolves the dist dir from its cwd, so run this from the repo root.
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
 import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ENV_PATH, upsertEnv } from './env-file.mjs';
+import { startSealServer } from './seal-server.mjs';
 
 process.loadEnvFile(ENV_PATH);
 const AGENTS_PORT = Number(process.env.AGENTS_PORT ?? 4437);
 const SEAL_PORT = Number(process.env.SEAL_PORT ?? 4438);
 const children = [];
+// Repo root: the agents-server serves the UI from `<cwd>/packages/agents-server-ui/dist`.
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 function run(name, cmd, args, env) {
-  const child = spawn(cmd, args, { env: env ?? process.env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn(cmd, args, { env: env ?? process.env, cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
   const log = (buf) => process.stdout.write(buf.toString().replace(/^(?=.)/gm, `[${name}] `));
   child.stdout.on('data', log);
   child.stderr.on('data', log);
@@ -22,11 +25,8 @@ function run(name, cmd, args, env) {
   return child;
 }
 
-// 1. Seal endpoint (stub until step 4: will seal Realtime queries with NEON_REALTIME_SECRET).
-createServer((req, res) => {
-  res.writeHead(501, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
-  res.end(JSON.stringify({ error: 'seal endpoint not implemented yet' }));
-}).listen(SEAL_PORT, () => console.log(`[seal] http://localhost:${SEAL_PORT}`));
+// 1. Seal endpoint: seals the console UI's Realtime queries with NEON_REALTIME_SECRET.
+startSealServer({ port: SEAL_PORT });
 
 // 2. Quick tunnel to the agents-server, so Neon Functions can call it back.
 const tunnelUrl = await new Promise((resolve, reject) => {

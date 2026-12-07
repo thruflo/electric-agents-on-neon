@@ -1,0 +1,43 @@
+/* Empty header spacer at the top of the sidebar. The visible controls are fixed
+   at the shell level, but this row preserves the vertical rhythm above "New
+   session" and, on macOS desktop, provides the draggable titlebar surface. */
+.header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+  height: 44px;
+}
+
+/* "Neon Agents" brand: the Neon logomark upside down ("Neon Factory"). */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-text-1);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.brandIcon {
+  width: 16px;
+  height: 16px;
+}
+
+/* Windows/Linux desktop moves this whole row into DesktopTitleBar. */
+:global(
+    html[data-electric-desktop='true']:not([data-electric-platform='darwin'])
+  )
+  .header {
+  display: none;
+}
+
+/* macOS desktop: extend the spacer into the hiddenInset titlebar as a window
+   drag region. The fixed controls are rendered above it and opt out of drag. */
+:global(html[data-electric-desktop='true'][data-electric-platform='darwin'])
+  .header {
+  -webkit-app-region: drag;
+}
