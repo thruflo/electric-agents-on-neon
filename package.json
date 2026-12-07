@@ -10,16 +10,18 @@
     "typecheck": "pnpm -r --if-present typecheck && tsc --noEmit -p tsconfig.json",
     "ds:migrate": "node --env-file=.env scripts/ds-migrate.mjs",
     "ds:token": "node scripts/ds-token.mjs",
-    "neon:deploy": "neon deploy --env .env",
+    "neon:deploy": "neon deploy --env .env --no-env-pull",
     "dev": "node scripts/dev.mjs",
     "fn:urls": "node scripts/fn-urls.mjs",
-    "ds:smoke": "bash scripts/ds-smoke.sh"
+    "ds:smoke": "bash scripts/ds-smoke.sh",
+    "smoke:local": "bash scripts/smoke-local.sh"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "typescript": "^5.8.3",
+    "@electric-ax/agents-runtime": "^0.6.3",
     "@electric-ax/agents-server": "^0.6.4",
-    "electric-ax": "^0.2.23"
+    "@types/node": "^24.0.0",
+    "electric-ax": "^0.2.23",
+    "typescript": "^5.8.3"
   },
   "dependencies": {
     "@neon/config": "^1.14.18",

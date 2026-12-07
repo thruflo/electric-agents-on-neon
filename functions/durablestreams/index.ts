@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { createDurableStreams } from '@neon/durable-streams';
 import { createNeonRealtimeNotifier } from '@neon/durable-streams/neon';
 import { createS3ChunkStorage } from '@neon/durable-streams/s3';
+import { parseSubscriptionKeyring } from '@neon/durable-streams/subscriptions';
 import { attachDatabasePool, waitUntil } from '@neon/functions';
 import { parseTriggerDelivery } from '@neon/functions/triggers';
 import { Pool } from 'pg';
@@ -58,6 +59,8 @@ const streams = createDurableStreams({
   // This server-side key grants every operation in one tenant. Replace both hooks
   // with your application's identity and permission checks for multiple users.
   auth: { authenticate, authorize: () => true },
+  // POC: durable subscriptions (webhooks to agents-server via the tunnel).
+  subscriptions: { keyring: parseSubscriptionKeyring(required('DURABLE_STREAMS_KEYRING')) },
   onError: (error) =>
     console.error(
       'Durable Streams request failed',

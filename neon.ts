@@ -7,12 +7,14 @@ export default defineConfig({
   preview: { realtime: true },
   buckets: { "durable-streams": { access: "private" } },
   functions: {
-    // Durable Streams server, from `neon functions new durable-streams` (template kept unmodified).
+    // Durable Streams server, from `neon functions new durable-streams`. Only change: subscriptions
+    // enabled (agents-server needs them), keyed by DURABLE_STREAMS_KEYRING.
     durablestreams: {
       name: "Durable Streams server",
       source: "./functions/durablestreams/index.ts",
       env: {
         DURABLE_STREAMS_TOKEN: process.env.DURABLE_STREAMS_TOKEN!,
+        DURABLE_STREAMS_KEYRING: process.env.DURABLE_STREAMS_KEYRING!,
         NEON_REALTIME_URL: process.env.NEON_REALTIME_URL!,
         NEON_REALTIME_SECRET: process.env.NEON_REALTIME_SECRET!,
       },

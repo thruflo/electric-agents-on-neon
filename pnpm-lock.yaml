@@ -27,15 +27,18 @@ importers:
         specifier: 8.23.1
         version: 8.23.1
     devDependencies:
+      '@electric-ax/agents-runtime':
+        specifier: ^0.6.3
+        version: 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@electric-ax/agents-server':
         specifier: ^0.6.4
-        version: 0.6.4(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)
+        version: 0.6.4(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
       electric-ax:
         specifier: ^0.2.23
-        version: 0.2.23(@opentelemetry/api@1.10.0)(typescript@5.9.3)(ws@8.23.1)
+        version: 0.2.23(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(typescript@5.9.3)(ws@8.23.1)
       typescript:
         specifier: ^5.8.3
         version: 5.9.3
@@ -2921,7 +2924,7 @@ snapshots:
       - utf-8-validate
       - ws
 
-  '@electric-ax/agents-server@0.6.4(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)':
+  '@electric-ax/agents-server@0.6.4(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@anthropic-ai/sdk': 0.78.0(zod@4.6.7)
       '@durable-streams/client': 0.2.7
@@ -2990,7 +2993,7 @@ snapshots:
       - ws
       - zod
 
-  '@electric-ax/agents@0.6.3(@opentelemetry/api@1.10.0)(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
+  '@electric-ax/agents@0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
     dependencies:
       '@durable-streams/state': 0.3.2(@tanstack/db@0.6.17(typescript@5.9.3))
       '@electric-ax/agents-mcp': 0.6.0(zod@4.6.7)
@@ -3855,11 +3858,11 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  electric-ax@0.2.23(@opentelemetry/api@1.10.0)(typescript@5.9.3)(ws@8.23.1):
+  electric-ax@0.2.23(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(typescript@5.9.3)(ws@8.23.1):
     dependencies:
       '@durable-streams/client': 0.2.7
       '@durable-streams/state': 0.3.2(@tanstack/db@0.6.17(typescript@5.9.3))
-      '@electric-ax/agents': 0.6.3(@opentelemetry/api@1.10.0)(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
+      '@electric-ax/agents': 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@electric-ax/agents-runtime': 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@electric-sql/client': 1.5.28
       '@tanstack/db': 0.6.17(typescript@5.9.3)

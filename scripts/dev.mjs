@@ -51,7 +51,9 @@ run('agents-server', process.execPath, [serverBin], {
   ...rest,
   ELECTRIC_AGENTS_PORT: String(AGENTS_PORT),
   ELECTRIC_AGENTS_DATABASE_URL: process.env.DATABASE_URL_UNPOOLED, // uses LISTEN
-  ELECTRIC_AGENTS_DURABLE_STREAMS_URL: process.env.DS_URL,
+  // The DS Function serves streams (and `__ds/subscriptions` control routes) under /v1/stream;
+  // agents-server appends stream paths to this base.
+  ELECTRIC_AGENTS_DURABLE_STREAMS_URL: `${process.env.DS_URL}/v1/stream`,
   ELECTRIC_AGENTS_DURABLE_STREAMS_BEARER: process.env.DURABLE_STREAMS_TOKEN,
   ELECTRIC_AGENTS_BASE_URL: tunnelUrl,
 });
