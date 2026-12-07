@@ -19,8 +19,13 @@ export default defineConfig({
         NEON_REALTIME_SECRET: process.env.NEON_REALTIME_SECRET!,
       },
     },
-    // Agent handler Functions (placeholders until step 3).
-    walkthrough: { name: "Walkthrough agents", source: "./functions/walkthrough/index.ts" },
+    // Agent handler Functions. TUNNEL_URL (agents-server's public URL) changes on every `pnpm dev`:
+    // `pnpm register` redeploys walkthrough with the current value (neon functions deploy --env).
+    walkthrough: {
+      name: "Walkthrough agents",
+      source: "./functions/walkthrough/index.ts",
+      env: { TUNNEL_URL: process.env.TUNNEL_URL! },
+    },
     horton: { name: "Horton + worker", source: "./functions/horton/index.ts" },
   },
   triggers: {

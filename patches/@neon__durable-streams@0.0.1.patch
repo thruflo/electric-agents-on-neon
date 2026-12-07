@@ -1,0 +1,62 @@
+diff --git a/dist/live.js b/dist/live.js
+index dd6d10d212d1d73467abc221f42ce12659958665..67c51989aee566896baa7fda2ce4b48b62d20e39 100644
+--- a/dist/live.js
++++ b/dist/live.js
+@@ -367,7 +367,7 @@ var LiveReads = class {
+ 				if (metadata.closed && next < metadata.tail_offset && !batch?.frames.length) return replay(at);
+ 				return {
+ 					stream: metadata,
+-					body: formatPayloads((batch?.frames ?? []).map((frame) => frame.payload), metadata.content_type),
++					body: formatPayloads((batch?.frames ?? []).map((frame) => frame.payload), metadata.content_type, (batch?.frames ?? []).map((frame) => frame.end)),
+ 					next,
+ 					upToDate: !batch?.ahead && next >= metadata.tail_offset,
+ 					hasData: Boolean(batch?.frames.length),
+diff --git a/dist/payload.js b/dist/payload.js
+index 898d68abc574f87a2a3d22991b09e1300cf798b2..49cb831321d69fa310686def97183d1b620a7e1d 100644
+--- a/dist/payload.js
++++ b/dist/payload.js
+@@ -57,8 +57,30 @@ function preparePayload(input, contentType, initial = false) {
+ 		messageEnds
+ 	};
+ }
+-function formatPayloads(payloads, contentType) {
++// PATCH (neon-agents POC): like the reference DS server (formatJsonMessages/enrichJsonValueWithOffset), stamp
++// each JSON state-protocol item (headers.operation | headers.control) with `headers.offset` = its frame's end
++// offset. @electric-ax/agents-runtime relies on it to tell fresh wake/inbox events from already-handled ones.
++function enrichWithOffset(payload, offset) {
++	if (typeof offset !== "string" || !payload.byteLength) return payload;
++	const text = payload.toString("utf8");
++	let items;
++	try {
++		items = JSON.parse(`[${text.slice(0, -1)}]`);
++	} catch {
++		return payload;
++	}
++	let changed = false;
++	const out = items.map((item) => {
++		const headers = item && typeof item === "object" && !Array.isArray(item) ? item.headers : void 0;
++		if (!headers || typeof headers !== "object" || typeof headers.operation !== "string" && typeof headers.control !== "string") return JSON.stringify(item);
++		changed = true;
++		return JSON.stringify({ ...item, headers: { ...headers, offset } });
++	});
++	return changed ? Buffer.from(out.map((m) => `${m},`).join("")) : payload;
++}
++function formatPayloads(payloads, contentType, offsets) {
+ 	if (mediaType(contentType) !== "application/json") return Buffer.concat(payloads);
++	if (offsets) payloads = payloads.map((payload, i) => enrichWithOffset(payload, offsets[i]));
+ 	const length = payloads.reduce((sum, payload) => sum + payload.byteLength, 0);
+ 	if (!length) return Buffer.from("[]");
+ 	const last = payloads.findLast((payload) => payload.byteLength > 0);
+diff --git a/dist/store.js b/dist/store.js
+index c3ecfaec03684637f0c02bd7d09bb5733556d239..79821c9584d7287db530924da23d1f2f59c84bc1 100644
+--- a/dist/store.js
++++ b/dist/store.js
+@@ -765,7 +765,7 @@ var PostgresStreamStore = class {
+ 		});
+ 		const notModified = matchesEtag(plan.condition, etag);
+ 		if (plan.frames.some((frame) => frame.storage === "object")) await this.guard.check();
+-		const body = notModified ? Buffer.alloc(0) : formatPayloads(frames.map((frame) => frame.payload), plan.stream.content_type);
++		const body = notModified ? Buffer.alloc(0) : formatPayloads(frames.map((frame) => frame.payload), plan.stream.content_type, frames.map((frame) => frame.end));
+ 		assertReplayDeadline(plan.deadline);
+ 		return {
+ 			stream: plan.stream,

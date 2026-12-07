@@ -1,3 +1,6 @@
 packages:
   - examples/*
   - functions/*
+
+patchedDependencies:
+  '@neon/durable-streams@0.0.1': patches/@neon__durable-streams@0.0.1.patch

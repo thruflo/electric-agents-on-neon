@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@neon/durable-streams@0.0.1':
+    hash: 40b6de32bc31816cc947607867bd59a38f0d63ceac597f12e7b8e0711d0452db
+    path: patches/@neon__durable-streams@0.0.1.patch
+
 importers:
 
   .:
@@ -13,7 +18,7 @@ importers:
         version: 1.14.18
       '@neon/durable-streams':
         specifier: 0.0.1
-        version: 0.0.1(pg@8.23.1)
+        version: 0.0.1(patch_hash=40b6de32bc31816cc947607867bd59a38f0d63ceac597f12e7b8e0711d0452db)(pg@8.23.1)
       '@neon/env':
         specifier: ^2.1.21
         version: 2.1.21
@@ -32,13 +37,16 @@ importers:
         version: 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@electric-ax/agents-server':
         specifier: ^0.6.4
-        version: 0.6.4(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)
+        version: 0.6.4(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
       electric-ax:
         specifier: ^0.2.23
-        version: 0.2.23(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(typescript@5.9.3)(ws@8.23.1)
+        version: 0.2.23(@opentelemetry/api@1.10.0)(typescript@5.9.3)(ws@8.23.1)
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: ^5.8.3
         version: 5.9.3
@@ -51,6 +59,9 @@ importers:
       '@hono/node-server':
         specifier: ^1.19.14
         version: 1.19.19(hono@4.13.23)
+      '@mariozechner/pi-ai':
+        specifier: ^0.70.6
+        version: 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(ws@8.23.1)(zod@4.6.7)
       '@sinclair/typebox':
         specifier: ^0.34.49
         version: 0.34.52
@@ -2924,7 +2935,7 @@ snapshots:
       - utf-8-validate
       - ws
 
-  '@electric-ax/agents-server@0.6.4(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)':
+  '@electric-ax/agents-server@0.6.4(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@anthropic-ai/sdk': 0.78.0(zod@4.6.7)
       '@durable-streams/client': 0.2.7
@@ -2993,7 +3004,7 @@ snapshots:
       - ws
       - zod
 
-  '@electric-ax/agents@0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
+  '@electric-ax/agents@0.6.3(@opentelemetry/api@1.10.0)(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
     dependencies:
       '@durable-streams/state': 0.3.2(@tanstack/db@0.6.17(typescript@5.9.3))
       '@electric-ax/agents-mcp': 0.6.0(zod@4.6.7)
@@ -3320,7 +3331,7 @@ snapshots:
       jiti: 2.7.0
       zod: 4.6.7
 
-  '@neon/durable-streams@0.0.1(pg@8.23.1)':
+  '@neon/durable-streams@0.0.1(patch_hash=40b6de32bc31816cc947607867bd59a38f0d63ceac597f12e7b8e0711d0452db)(pg@8.23.1)':
     dependencies:
       '@aws-sdk/client-s3': 3.1169.0
       '@neon/realtime': 0.2.2(ws@8.23.1)
@@ -3858,11 +3869,11 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  electric-ax@0.2.23(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(typescript@5.9.3)(ws@8.23.1):
+  electric-ax@0.2.23(@opentelemetry/api@1.10.0)(typescript@5.9.3)(ws@8.23.1):
     dependencies:
       '@durable-streams/client': 0.2.7
       '@durable-streams/state': 0.3.2(@tanstack/db@0.6.17(typescript@5.9.3))
-      '@electric-ax/agents': 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
+      '@electric-ax/agents': 0.6.3(@opentelemetry/api@1.10.0)(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@electric-ax/agents-runtime': 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@electric-sql/client': 1.5.28
       '@tanstack/db': 0.6.17(typescript@5.9.3)
@@ -4589,7 +4600,7 @@ snapshots:
       '@protobufjs/path': 1.1.2
       '@protobufjs/pool': 1.1.0
       '@protobufjs/utf8': 1.1.2
-      '@types/node': 20.19.43
+      '@types/node': 24.19.4
       long: 5.3.2
 
   proxy-addr@2.0.8:

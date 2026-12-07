@@ -23,4 +23,6 @@ pnpm fn:urls        # DS_URL, WALKTHROUGH_URL, HORTON_URL -> .env
 pnpm ds:migrate     # once: durable_streams schema
 pnpm ds:smoke       # curl create/append/read against the deployed DS Function
 pnpm dev            # seal endpoint + tunnel (TUNNEL_URL -> .env) + agents-server on :4437
+pnpm register       # after every `pnpm dev`: redeploy walkthrough Function with TUNNEL_URL, register its types
+pnpm smoke:walkthrough  # CLI debate demo end to end on the walkthrough Function (~3-4 min)
 ```

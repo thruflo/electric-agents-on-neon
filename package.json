@@ -14,13 +14,16 @@
     "dev": "node scripts/dev.mjs",
     "fn:urls": "node scripts/fn-urls.mjs",
     "ds:smoke": "bash scripts/ds-smoke.sh",
-    "smoke:local": "bash scripts/smoke-local.sh"
+    "smoke:local": "bash scripts/smoke-local.sh",
+    "register": "tsx --env-file=.env scripts/register.ts",
+    "smoke:walkthrough": "bash scripts/smoke-walkthrough.sh"
   },
   "devDependencies": {
     "@electric-ax/agents-runtime": "^0.6.3",
     "@electric-ax/agents-server": "^0.6.4",
     "@types/node": "^24.0.0",
     "electric-ax": "^0.2.23",
+    "tsx": "^4.23.15",
     "typescript": "^5.8.3"
   },
   "dependencies": {

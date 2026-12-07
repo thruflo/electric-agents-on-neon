@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2022", "DOM"] },
-  "include": ["neon.ts", "functions/**/*.ts"]
+  "include": ["neon.ts", "functions/**/*.ts", "scripts/**/*.ts"]
 }

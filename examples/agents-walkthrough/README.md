@@ -13,7 +13,7 @@ pnpm dev
 
 The source code is in the various `src/index.ts` files (`src/index0.ts`, `src/index1.ts`, ..., `src/index5.ts`). These show the progression through the walkthrough steps.
 
-The default index.ts is a copy of index5.ts &mdash; the last "hybrid control flow" section of the guide.
+The default index.ts is index5.ts &mdash; the last "hybrid control flow" section of the guide &mdash; split into `entities.ts` (the registry, shared with the `walkthrough` Neon Function), `model.ts` (AI Gateway model) and `index.ts` (local Hono server).
 
 ## More information
 
