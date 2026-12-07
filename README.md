@@ -1,38 +1,60 @@
 # Neon Agents (POC)
 
-Electric Agents on Neon: agent handlers run as Neon Functions, streams run on the Neon Durable Streams
-Function, and only the agents-server (scheduler) runs locally behind a cloudflared quick tunnel.
-Plan: `docs/PLAN.md`; progress: `STATUS.md`.
+Electric Agents on Neon. The agent handlers (the walkthrough agents, and Horton with its workers) run as Neon
+Functions, and streams run on the Neon Durable Streams Function. The console reads live data through Neon Realtime.
+Only agents-server, the scheduler, runs locally. A cloudflared quick tunnel exposes it so the Functions can call back.
 
-## Layout
-- `neon.ts`: Neon config (DS Function + maintenance trigger, bucket `durable-streams`, Realtime, AI Gateway,
-  Functions `walkthrough` and `horton`).
-- `functions/durablestreams`: the `durable-streams` template, unmodified.
-- `functions/walkthrough`, `functions/horton`: agent handler Functions.
-- `examples/agents-walkthrough`: copied from electric `main`, on published `@electric-ax/agents-runtime`.
-- `packages/agents-server-ui`: the "Neon Agents" console, vendored from electric `main`, its collections on Neon
-  Realtime (sealed queries from `scripts/seal-server.mjs`), TanStack DB 1.0 rc. Served at `/__agent_ui/`.
-- `patches/`: pnpm patches (see `STATUS.md` "Patches / deviations").
-- `scripts/`: DS token/migrate/smoke, Function URL lookup, dev up.
+## Prerequisites
+- Node 24, pnpm, the Neon CLI, cloudflared.
+- A Neon project on PG18 in a region that supports Functions and Realtime. Set up Realtime, a private bucket
+  `durable-streams` and the AI Gateway before the first deploy. `neon.ts` declares all three, but we only ever
+  deployed onto a project that already had them.
 
-## Setup
-Requires Node 24, pnpm, the Neon CLI (dir is `neon link`ed), cloudflared. Fill `.env` (see `.env.example`), then:
-
+## One-time setup
 ```sh
 pnpm i
-pnpm ds:token       # DURABLE_STREAMS_TOKEN -> .env
-pnpm neon:deploy    # neon deploy --env .env
-pnpm fn:urls        # DS_URL, WALKTHROUGH_URL, HORTON_URL -> .env
-pnpm ds:migrate     # once: durable_streams schema
-pnpm ds:smoke       # curl create/append/read against the deployed DS Function
-pnpm ui:build       # console UI -> packages/agents-server-ui/dist
-pnpm dev            # seal endpoint + tunnel (TUNNEL_URL -> .env) + agents-server on :4437
-pnpm register       # after every `pnpm dev`: redeploy walkthrough + horton Functions with TUNNEL_URL, register their types
-pnpm smoke:walkthrough  # CLI debate demo end to end on the walkthrough Function (~3-4 min)
-pnpm smoke:horton   # Horton chat + worker delegation on the horton Function (~40 s)
+neon link --project-id <id> --branch main --no-env-pull
+cp .env.example .env    # then fill the "From Neon" block:
+                        #   neon env pull -s postgres -s realtime -s object-storage -s ai-gateway
+                        #   plus NEON_PROJECT_ID, NEON_BRANCH_ID
+pnpm ds:token           # DURABLE_STREAMS_TOKEN + DURABLE_STREAMS_KEYRING -> .env (needed by deploy)
+pnpm neon:deploy        # all Functions; always --no-env-pull so .env isn't clobbered
+pnpm fn:urls            # DS_URL, WALKTHROUGH_URL, HORTON_URL -> .env
+pnpm ds:migrate         # durable_streams schema + keyring
+pnpm ds:smoke           # expect "hello world" read back from the DS Function
+pnpm ui:build           # console -> packages/agents-server-ui/dist
+```
+Every script reads and writes the single `.env` file. Don't commit it.
+
+## Every run
+```sh
+mkdir -p logs
+pnpm dev > logs/dev.log 2>&1 &     # seal server :4438, tunnel, agents-server :4437. Log contains the PG password.
+until grep -q 'TUNNEL_URL=' logs/dev.log && curl -so /dev/null localhost:4437; do sleep 1; done
+pnpm register                      # repoints both Functions at the new tunnel (~2 min if it redeploys), registers types
+```
+Console: http://localhost:4437/__agent_ui/. "New session" chats with Horton.
+
+## Verify
+```sh
+pnpm smoke:horton        # ~40 s: chat + worker delegation. Ends "SMOKE OK: /horton/…"
+pnpm smoke:walkthrough   # ~4 min: manager -> judge -> 2 assistants -> verdict. Ends "SMOKE OK: …"; watch it in the console
 ```
 
-## Demo
-After `pnpm dev` + `pnpm register`, open http://localhost:4437/__agent_ui/ and run `pnpm smoke:walkthrough`: the
-manager, judge and assistants appear in the console with their runs streaming live. "New session" chats with
-Horton. Spawn fresh entities after each `pnpm dev` restart (the tunnel URL changes).
+## Gotchas
+- The tunnel URL changes on every `pnpm dev`. Always re-run `pnpm register`, and spawn fresh entities, because old
+  ones keep the stale URL and never wake.
+- The trycloudflare quick tunnel sometimes returns 429 for a few minutes. For UI-only work use `DEV_NO_TUNNEL=1 pnpm dev`
+  (the Functions can't call back in that mode).
+- If agents-server loses PG for a while (e.g. a VPN reconnect), debates in flight stall. Spawn new ones.
+- Every live wake uses a Functions concurrency slot (default 100 per account).
+- Function logs only show invocations. To see a handler's output, serve it locally with `scripts/fn-local.ts`.
+
+## Layout
+- `neon.ts`: the Neon config (DS Function + maintenance trigger, bucket, Realtime, AI Gateway, Functions).
+- `functions/durablestreams`: the `durable-streams` template, unmodified. It is patched via `patches/`.
+- `functions/walkthrough`, `functions/horton`: the handler Functions. Horton is bundled by `scripts/build-fn.ts`.
+- `examples/agents-walkthrough`: from electric `main`, on the published `@electric-ax/agents-runtime`.
+- `packages/agents-server-ui`: the "Neon Agents" console, vendored from electric `main`. Its collections are on Neon
+  Realtime with queries sealed by `scripts/seal-server.mjs`.
+- `patches/`: pnpm patches. `STATUS.md` has the reasons, the deviations and the build log.

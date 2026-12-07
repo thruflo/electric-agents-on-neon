@@ -3,7 +3,7 @@
 // (skills dir next to the package, model catalog probed against api.anthropic.com, 5 min idle timeout).
 // Shared by the `horton` Function (serves wakes) and scripts/register.ts (registers the types).
 //
-// Models (docs/PLAN.md): Horton = claude-opus-4-7, worker = claude-sonnet-4-6, both reasoning `high`.
+// Models: Horton = claude-opus-4-7, worker = claude-sonnet-4-6, both reasoning `high`.
 // - Built-ins pick models from a catalog of pi-ai's known models (`resolveBuiltinModelConfig`): they hand
 //   the runtime `{ provider: 'anthropic', model: '<id>' }`, which it resolves with pi-ai `getModel`. So we
 //   build the catalogs here (Horton: opus default; worker: sonnet only, so the opus model Horton passes on
