@@ -16,7 +16,10 @@
     "ds:smoke": "bash scripts/ds-smoke.sh",
     "smoke:local": "bash scripts/smoke-local.sh",
     "register": "tsx --env-file=.env scripts/register.ts",
-    "smoke:walkthrough": "bash scripts/smoke-walkthrough.sh"
+    "smoke:walkthrough": "bash scripts/smoke-walkthrough.sh",
+    "ui:build": "pnpm --filter @neon-agents/agents-server-ui build",
+    "ui:dev": "pnpm --filter @neon-agents/agents-server-ui dev",
+    "seal:check": "node scripts/seal-check.mjs"
   },
   "devDependencies": {
     "@electric-ax/agents-runtime": "^0.6.3",
@@ -31,6 +34,7 @@
     "@neon/durable-streams": "0.0.1",
     "@neon/env": "^2.1.21",
     "@neon/functions": "0.11.0",
+    "@neon/realtime": "^0.2.3",
     "@types/pg": "8.23.1",
     "pg": "8.23.1"
   }

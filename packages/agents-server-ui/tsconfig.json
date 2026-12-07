@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["vite/client"],
+    // One TanStack DB instance (1.0 rc) for the UI and the published agents-runtime, whose own
+    // deps still pin 0.6. Mirrors `resolve.dedupe` in vite.config.ts.
+    "paths": {
+      "@tanstack/db": ["./node_modules/@tanstack/db"],
+      "@tanstack/react-db": ["./node_modules/@tanstack/react-db"],
+      "@durable-streams/state": ["./node_modules/@durable-streams/state"],
+      "@durable-streams/state/db": ["./node_modules/@durable-streams/state/dist/db.d.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}
