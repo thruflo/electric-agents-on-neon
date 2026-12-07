@@ -29,8 +29,14 @@ function run(name, cmd, args, env) {
 startSealServer({ port: SEAL_PORT });
 
 // 2. Quick tunnel to the agents-server, so Neon Functions can call it back.
-const tunnelUrl = await new Promise((resolve, reject) => {
-  const t = run('tunnel', 'cloudflared', ['tunnel', '--no-autoupdate', '--protocol', 'http2', '--url', `http://localhost:${AGENTS_PORT}`]);
+// DEV_NO_TUNNEL=1: skip it (console UI / local-only work; Functions can't call back, .env untouched).
+const NO_TUNNEL = process.env.DEV_NO_TUNNEL === '1';
+const tunnelUrl = NO_TUNNEL ? `http://localhost:${AGENTS_PORT}` : await new Promise((resolve, reject) => {
+  const t = run('tunnel', 'cloudflared', ['tunnel', '--no-autoupdate', '--protocol', 'http2',
+    // Below Node's 5 s server keepAliveTimeout: otherwise cloudflared reuses a socket the agents-server just closed
+    // -> EOF -> 502 to the Function (seen as `heartbeat rejected (502)` / HANDLER_FAILED mid-debate).
+    '--proxy-keepalive-timeout', '4s',
+    '--url', `http://localhost:${AGENTS_PORT}`]);
   const onData = (buf) => {
     const m = buf.toString().match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/);
     if (m) resolve(m[0]);
@@ -39,8 +45,11 @@ const tunnelUrl = await new Promise((resolve, reject) => {
   t.stdout.on('data', onData);
   t.on('exit', () => reject(new Error('cloudflared exited before printing a URL')));
 });
-upsertEnv({ TUNNEL_URL: tunnelUrl });
-console.log(`[tunnel] TUNNEL_URL=${tunnelUrl} (written to .env)`);
+if (NO_TUNNEL) console.log(`[tunnel] skipped (DEV_NO_TUNNEL=1); base URL ${tunnelUrl}`);
+else {
+  upsertEnv({ TUNNEL_URL: tunnelUrl });
+  console.log(`[tunnel] TUNNEL_URL=${tunnelUrl} (written to .env)`);
+}
 
 // 3. agents-server (published npm bin). No ELECTRIC_URL: we run without Electric.
 const { ELECTRIC_URL, ELECTRIC_AGENTS_ELECTRIC_URL, ...rest } = process.env;

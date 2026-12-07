@@ -499,7 +499,8 @@ export function NewSessionView({
     !runnersLoading &&
     desktopRunnerLoaded &&
     (!isDesktop || desktopRunnerId === null || desktopRunnerStillExists) &&
-    effectiveRunnerId !== null
+    // Neon Agents: Horton is webhook-dispatched to its Neon Function (serve_endpoint), no runner needed.
+    (effectiveRunnerId !== null || Boolean(defaultAgent?.serve_endpoint))
 
   return (
     <div className={styles.body}>

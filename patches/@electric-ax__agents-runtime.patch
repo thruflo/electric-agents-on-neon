@@ -1,0 +1,62 @@
+diff --git a/dist/use-chat-DipEcsf6.js b/dist/use-chat-DipEcsf6.js
+index 1f8dfadd253704bfa5d933440a560c8950ada96d..751fe19dab816140e5e9f9814bf279023fb4aa06 100644
+--- a/dist/use-chat-DipEcsf6.js
++++ b/dist/use-chat-DipEcsf6.js
+@@ -1,5 +1,8 @@
+ import { and, coalesce, concat, count, createCollection, createLiveQueryCollection, eq, gt, isNull, isUndefined, like, localOnlyCollectionOptions, min, or, sum, toArray } from "@durable-streams/state/db";
+ import { BasicIndex, caseWhen } from "@tanstack/db";
++import * as __tanstackDb from "@tanstack/db";
++// neon-agents patch: TanStack DB >=1.0 needs include() around child-collection subqueries in select(); 0.6 has no include().
++const __include = __tanstackDb["include"] ?? ((query) => query);
+ 
+ //#region src/event-pointer.ts
+ /**
+@@ -766,7 +769,7 @@ function buildEntityTimelineQuery(q, db, opts) {
+ 			input: caseWhen(gt(coalesce(runTokens.input_count, 0), 0), runTokens.input),
+ 			output: caseWhen(gt(coalesce(runTokens.output_count, 0), 0), runTokens.output)
+ 		}),
+-		items: q.from({ item: runItemsSource }).where(({ item }) => eq(item.run_id, run.key)).orderBy(({ item }) => item.order).orderBy(({ item }) => coalesce(caseWhen(item.text.key, `text`), caseWhen(item.toolCall.key, `toolCall`), ``)).orderBy(({ item }) => coalesce(item.text.key, item.toolCall.key, ``)).select(({ item }) => ({
++		items: __include(q.from({ item: runItemsSource }).where(({ item }) => eq(item.run_id, run.key)).orderBy(({ item }) => item.order).orderBy(({ item }) => coalesce(caseWhen(item.text.key, `text`), caseWhen(item.toolCall.key, `toolCall`), ``)).orderBy(({ item }) => coalesce(item.text.key, item.toolCall.key, ``)).select(({ item }) => ({
+ 			text: caseWhen(item.text.key, {
+ 				key: item.text.key,
+ 				run_id: item.text.run_id,
+@@ -775,8 +778,8 @@ function buildEntityTimelineQuery(q, db, opts) {
+ 				content: item.textContent
+ 			}),
+ 			toolCall: item.toolCall
+-		})),
+-		reasoning: q.from({ r: runReasoningSource }).where(({ r }) => eq(r.run_id, run.key)).orderBy(({ r }) => r.order).orderBy(({ r }) => r.key).select(({ r }) => ({
++		}))),
++		reasoning: __include(q.from({ r: runReasoningSource }).where(({ r }) => eq(r.run_id, run.key)).orderBy(({ r }) => r.order).orderBy(({ r }) => r.key).select(({ r }) => ({
+ 			key: r.key,
+ 			run_id: r.run_id,
+ 			order: r.order,
+@@ -784,8 +787,8 @@ function buildEntityTimelineQuery(q, db, opts) {
+ 			body: caseWhen(r.key, { content: r.reasoningContent }),
+ 			summary_title: r.summary_title,
+ 			encrypted: r.encrypted
+-		})),
+-		steps: q.from({ step: db.collections.steps }).where(({ step }) => eq(step.run_id, run.key)).orderBy(({ step }) => step.step_number).orderBy(({ step }) => coalesce(step._timeline_order, `~`)).orderBy(({ step }) => step.key).select(({ step }) => ({
++		}))),
++		steps: __include(q.from({ step: db.collections.steps }).where(({ step }) => eq(step.run_id, run.key)).orderBy(({ step }) => step.step_number).orderBy(({ step }) => coalesce(step._timeline_order, `~`)).orderBy(({ step }) => step.key).select(({ step }) => ({
+ 			key: step.key,
+ 			run_id: step.run_id,
+ 			order: coalesce(step._timeline_order, `~`),
+@@ -795,14 +798,14 @@ function buildEntityTimelineQuery(q, db, opts) {
+ 			duration_ms: step.duration_ms,
+ 			input_tokens: step.input_tokens,
+ 			output_tokens: step.output_tokens
+-		})),
+-		errors: q.from({ error: db.collections.errors }).where(({ error }) => eq(error.run_id, run.key)).orderBy(({ error }) => error.key).select(({ error }) => ({
++		}))),
++		errors: __include(q.from({ error: db.collections.errors }).where(({ error }) => eq(error.run_id, run.key)).orderBy(({ error }) => error.key).select(({ error }) => ({
+ 			key: error.key,
+ 			run_id: error.run_id,
+ 			error_code: error.error_code,
+ 			message: error.message
+ 		}))
+-	}));
++	)}));
+ 	const sources = {
+ 		inbox: inboxSource,
+ 		run: runSource,

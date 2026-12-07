@@ -5,6 +5,9 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  '@electric-ax/agents-runtime':
+    hash: 302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90
+    path: patches/@electric-ax__agents-runtime.patch
   '@neon/durable-streams@0.0.1':
     hash: 40b6de32bc31816cc947607867bd59a38f0d63ceac597f12e7b8e0711d0452db
     path: patches/@neon__durable-streams@0.0.1.patch
@@ -15,13 +18,13 @@ importers:
     dependencies:
       '@electric-ax/agents':
         specifier: 0.6.3
-        version: 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
+        version: 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@mariozechner/pi-agent-core':
         specifier: ^0.70.6
-        version: 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
+        version: 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@3.25.76)
       '@mariozechner/pi-ai':
         specifier: ^0.70.6
-        version: 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
+        version: 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@3.25.76)
       '@neon/config':
         specifier: ^1.14.18
         version: 1.14.18
@@ -46,16 +49,16 @@ importers:
     devDependencies:
       '@electric-ax/agents-runtime':
         specifier: ^0.6.3
-        version: 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
+        version: 0.6.3(patch_hash=302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@electric-ax/agents-server':
         specifier: ^0.6.4
-        version: 0.6.4(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)
+        version: 0.6.4(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@3.25.76)
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4
       electric-ax:
         specifier: ^0.2.23
-        version: 0.2.23(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.3.3)(typescript@5.9.3)(ws@8.23.1)
+        version: 0.2.23(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.3.3)(typescript@5.9.3)(ws@8.23.1)
       esbuild:
         specifier: ^0.25.12
         version: 0.25.12
@@ -70,13 +73,13 @@ importers:
     dependencies:
       '@electric-ax/agents-runtime':
         specifier: ^0.6.3
-        version: 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
+        version: 0.6.3(patch_hash=302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@hono/node-server':
         specifier: ^1.19.14
         version: 1.19.19(hono@4.13.23)
       '@mariozechner/pi-ai':
         specifier: ^0.70.6
-        version: 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@3.25.76)
+        version: 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
       '@sinclair/typebox':
         specifier: ^0.34.49
         version: 0.34.52
@@ -110,7 +113,7 @@ importers:
         version: 0.3.2(@tanstack/db@1.0.0-rc.1.7(typescript@5.9.3))
       '@electric-ax/agents-runtime':
         specifier: ^0.6.3
-        version: 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(@tanstack/react-db@1.0.0-rc.1.7(react@19.1.0)(typescript@5.9.3))(react@19.1.0)(typescript@5.9.3)(ws@8.23.1)
+        version: 0.6.3(patch_hash=302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(@tanstack/react-db@1.0.0-rc.1.7(react@19.1.0)(typescript@5.9.3))(react@19.1.0)(typescript@5.9.3)(ws@8.23.1)
       '@handlewithcare/react-prosemirror':
         specifier: ^3.0.6
         version: 3.3.0(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.41.7)(react-dom@19.1.0(react@19.1.0))(react-reconciler@0.32.0(react@19.1.0))(react@19.1.0)
@@ -5339,6 +5342,12 @@ snapshots:
       package-manager-detector: 1.10.0
       tinyexec: 1.4.0
 
+  '@anthropic-ai/sdk@0.78.0(zod@3.25.76)':
+    dependencies:
+      json-schema-to-ts: 3.1.1
+    optionalDependencies:
+      zod: 3.25.76
+
   '@anthropic-ai/sdk@0.78.0(zod@4.6.7)':
     dependencies:
       json-schema-to-ts: 3.1.1
@@ -5810,7 +5819,7 @@ snapshots:
       - supports-color
       - zod
 
-  '@electric-ax/agents-runtime@0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
+  '@electric-ax/agents-runtime@0.6.3(patch_hash=302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
     dependencies:
       '@anthropic-ai/sdk': 0.78.0(zod@4.6.7)
       '@durable-streams/client': 0.2.7
@@ -5851,7 +5860,48 @@ snapshots:
       - utf-8-validate
       - ws
 
-  '@electric-ax/agents-runtime@0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
+  '@electric-ax/agents-runtime@0.6.3(patch_hash=302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(@tanstack/react-db@1.0.0-rc.1.7(react@19.1.0)(typescript@5.9.3))(react@19.1.0)(typescript@5.9.3)(ws@8.23.1)':
+    dependencies:
+      '@anthropic-ai/sdk': 0.78.0(zod@4.6.7)
+      '@durable-streams/client': 0.2.7
+      '@durable-streams/state': 0.3.2(@tanstack/db@0.6.17(typescript@5.9.3))
+      '@electric-ax/agents-mcp': 0.6.0(zod@4.6.7)
+      '@mariozechner/pi-agent-core': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)
+      '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)
+      '@mozilla/readability': 0.6.0
+      '@sinclair/typebox': 0.34.52
+      '@standard-schema/spec': 1.1.0
+      '@tanstack/db': 0.6.17(typescript@5.9.3)
+      ajv: 8.20.0
+      cron-parser: 5.10.7
+      diff: 9.0.0
+      jsdom: 28.1.0
+      pino: 10.4.0
+      pino-pretty: 13.2.0
+      turndown: 7.2.5
+      turndown-plugin-gfm: 1.0.2
+      xstate: 5.33.4
+      zod: 4.6.7
+      zod-to-json-schema: 3.25.2(zod@4.6.7)
+    optionalDependencies:
+      '@tanstack/react-db': 1.0.0-rc.1.7(react@19.1.0)(typescript@5.9.3)
+      react: 19.1.0
+    transitivePeerDependencies:
+      - '@cfworker/json-schema'
+      - '@modelcontextprotocol/sdk'
+      - '@noble/hashes'
+      - '@opentelemetry/api'
+      - '@opentelemetry/exporter-trace-otlp-http'
+      - '@opentelemetry/resources'
+      - '@opentelemetry/sdk-trace-base'
+      - bufferutil
+      - canvas
+      - supports-color
+      - typescript
+      - utf-8-validate
+      - ws
+
+  '@electric-ax/agents-runtime@0.6.3(patch_hash=302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
     dependencies:
       '@anthropic-ai/sdk': 0.78.0(zod@4.6.7)
       '@durable-streams/client': 0.2.7
@@ -5892,56 +5942,15 @@ snapshots:
       - utf-8-validate
       - ws
 
-  '@electric-ax/agents-runtime@0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(@tanstack/react-db@1.0.0-rc.1.7(react@19.1.0)(typescript@5.9.3))(react@19.1.0)(typescript@5.9.3)(ws@8.23.1)':
+  '@electric-ax/agents-server@0.6.4(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@3.25.76)':
     dependencies:
-      '@anthropic-ai/sdk': 0.78.0(zod@4.6.7)
-      '@durable-streams/client': 0.2.7
-      '@durable-streams/state': 0.3.2(@tanstack/db@0.6.17(typescript@5.9.3))
-      '@electric-ax/agents-mcp': 0.6.0(zod@4.6.7)
-      '@mariozechner/pi-agent-core': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)
-      '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)
-      '@mozilla/readability': 0.6.0
-      '@sinclair/typebox': 0.34.52
-      '@standard-schema/spec': 1.1.0
-      '@tanstack/db': 0.6.17(typescript@5.9.3)
-      ajv: 8.20.0
-      cron-parser: 5.10.7
-      diff: 9.0.0
-      jsdom: 28.1.0
-      pino: 10.4.0
-      pino-pretty: 13.2.0
-      turndown: 7.2.5
-      turndown-plugin-gfm: 1.0.2
-      xstate: 5.33.4
-      zod: 4.6.7
-      zod-to-json-schema: 3.25.2(zod@4.6.7)
-    optionalDependencies:
-      '@tanstack/react-db': 1.0.0-rc.1.7(react@19.1.0)(typescript@5.9.3)
-      react: 19.1.0
-    transitivePeerDependencies:
-      - '@cfworker/json-schema'
-      - '@modelcontextprotocol/sdk'
-      - '@noble/hashes'
-      - '@opentelemetry/api'
-      - '@opentelemetry/exporter-trace-otlp-http'
-      - '@opentelemetry/resources'
-      - '@opentelemetry/sdk-trace-base'
-      - bufferutil
-      - canvas
-      - supports-color
-      - typescript
-      - utf-8-validate
-      - ws
-
-  '@electric-ax/agents-server@0.6.4(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(@types/pg@8.23.1)(better-sqlite3@12.11.1)(pg@8.23.1)(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)(zod@4.6.7)':
-    dependencies:
-      '@anthropic-ai/sdk': 0.78.0(zod@4.6.7)
+      '@anthropic-ai/sdk': 0.78.0(zod@3.25.76)
       '@durable-streams/client': 0.2.7
       '@durable-streams/server': 0.3.9(@tanstack/db@0.6.17(typescript@5.9.3))
       '@durable-streams/state': 0.3.2(@tanstack/db@0.6.17(typescript@5.9.3))
-      '@electric-ax/agents-runtime': 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
+      '@electric-ax/agents-runtime': 0.6.3(patch_hash=302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@electric-sql/client': 1.5.28
-      '@mariozechner/pi-agent-core': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
+      '@mariozechner/pi-agent-core': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@3.25.76)
       '@opentelemetry/api': 1.10.0
       '@sinclair/typebox': 0.34.52
       '@whatwg-node/server': 0.10.18
@@ -6002,13 +6011,13 @@ snapshots:
       - ws
       - zod
 
-  '@electric-ax/agents@0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
+  '@electric-ax/agents@0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)':
     dependencies:
       '@durable-streams/state': 0.3.2(@tanstack/db@0.6.17(typescript@5.9.3))
       '@electric-ax/agents-mcp': 0.6.0(zod@4.6.7)
-      '@electric-ax/agents-runtime': 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
-      '@mariozechner/pi-agent-core': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
-      '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
+      '@electric-ax/agents-runtime': 0.6.3(patch_hash=302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
+      '@mariozechner/pi-agent-core': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
+      '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
       '@sinclair/typebox': 0.34.52
       better-sqlite3: 12.11.1
       nanoid: 3.3.20
@@ -6389,6 +6398,22 @@ snapshots:
   '@lmdb/lmdb-win32-x64@3.5.12':
     optional: true
 
+  '@mariozechner/pi-agent-core@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@3.25.76)':
+    dependencies:
+      '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@3.25.76)
+      typebox: 1.4.7
+    transitivePeerDependencies:
+      - '@modelcontextprotocol/sdk'
+      - '@opentelemetry/api'
+      - '@opentelemetry/exporter-trace-otlp-http'
+      - '@opentelemetry/resources'
+      - '@opentelemetry/sdk-trace-base'
+      - bufferutil
+      - supports-color
+      - utf-8-validate
+      - ws
+      - zod
+
   '@mariozechner/pi-agent-core@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
@@ -6405,9 +6430,9 @@ snapshots:
       - ws
       - zod
 
-  '@mariozechner/pi-agent-core@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)':
+  '@mariozechner/pi-agent-core@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)':
     dependencies:
-      '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
+      '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)
       typebox: 1.4.7
     transitivePeerDependencies:
       - '@modelcontextprotocol/sdk'
@@ -6421,9 +6446,9 @@ snapshots:
       - ws
       - zod
 
-  '@mariozechner/pi-agent-core@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)':
+  '@mariozechner/pi-agent-core@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)':
     dependencies:
-      '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)
+      '@mariozechner/pi-ai': 0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)
       typebox: 1.4.7
     transitivePeerDependencies:
       - '@modelcontextprotocol/sdk'
@@ -6487,12 +6512,12 @@ snapshots:
       - ws
       - zod
 
-  '@mariozechner/pi-ai@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)':
+  '@mariozechner/pi-ai@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@anthropic-ai/sdk': 0.90.0(zod@4.6.7)
       '@aws-sdk/client-bedrock-runtime': 3.1184.0
-      '@google/genai': 1.52.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))
-      '@mistralai/mistralai': 2.7.0(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))
+      '@google/genai': 1.52.0(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))
+      '@mistralai/mistralai': 2.7.0(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))
       chalk: 5.6.2
       openai: 6.26.0(ws@8.23.1)(zod@4.6.7)
       partial-json: 0.1.7
@@ -6512,12 +6537,12 @@ snapshots:
       - ws
       - zod
 
-  '@mariozechner/pi-ai@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))(ws@8.23.1)(zod@4.6.7)':
+  '@mariozechner/pi-ai@0.70.6(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@anthropic-ai/sdk': 0.90.0(zod@4.6.7)
       '@aws-sdk/client-bedrock-runtime': 3.1184.0
       '@google/genai': 1.52.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))
-      '@mistralai/mistralai': 2.7.0(@opentelemetry/api@1.9.1)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.9.1))
+      '@mistralai/mistralai': 2.7.0(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))
       chalk: 5.6.2
       openai: 6.26.0(ws@8.23.1)(zod@4.6.7)
       partial-json: 0.1.7
@@ -8312,12 +8337,12 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  electric-ax@0.2.23(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.3.3)(typescript@5.9.3)(ws@8.23.1):
+  electric-ax@0.2.23(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.3.3)(typescript@5.9.3)(ws@8.23.1):
     dependencies:
       '@durable-streams/client': 0.2.7
       '@durable-streams/state': 0.3.2(@tanstack/db@0.6.17(typescript@5.9.3))
-      '@electric-ax/agents': 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
-      '@electric-ax/agents-runtime': 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
+      '@electric-ax/agents': 0.6.3(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/db@0.6.17(typescript@5.9.3))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
+      '@electric-ax/agents-runtime': 0.6.3(patch_hash=302f01a493b410e43e53ab820ceaf68eea883476e9996bcfdaf6141d1fc2ee90)(@modelcontextprotocol/sdk@1.32.2(zod@3.25.76))(@opentelemetry/api@1.10.0)(@opentelemetry/resources@2.12.0(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@tanstack/react-db@0.1.96(react@19.3.1)(typescript@5.9.3))(react@19.3.1)(typescript@5.9.3)(ws@8.23.1)
       '@electric-sql/client': 1.5.28
       '@tanstack/db': 0.6.17(typescript@5.9.3)
       '@tanstack/react-db': 0.1.96(react@19.3.1)(typescript@5.9.3)

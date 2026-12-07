@@ -12,6 +12,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import * as esbuild from 'esbuild';
 import type { Plugin } from 'esbuild';
 
@@ -59,6 +60,21 @@ const bundleFixes: Plugin = {
   },
 };
 
+// One copy of pi-ai / pi-agent-core in the bundle. pnpm keeps several peer variants of them (since the UI package
+// joined the workspace), so `functions/horton` and `@electric-ax/agents` resolved different copies; agents.ts's
+// gateway `baseUrl` rewrite of pi-ai's model registry then missed the copy Horton runs on (401 from Anthropic).
+// Resolve them from @electric-ax/agents' own location.
+const AGENTS_DIR = dirname(createRequire(join(ROOT, 'functions', 'horton', 'index.ts')).resolve('@electric-ax/agents'));
+const dedupePi: Plugin = {
+  name: 'dedupe-pi',
+  setup(build) {
+    build.onResolve({ filter: /^@mariozechner\/pi-(ai|agent-core)(\/.*)?$/ }, (args) => {
+      if (args.pluginData?.dedupePi) return undefined;
+      return build.resolve(args.path, { kind: args.kind, resolveDir: AGENTS_DIR, pluginData: { dedupePi: true } });
+    });
+  },
+};
+
 export async function buildFunction(slug = 'horton'): Promise<Record<string, Uint8Array>> {
   const result = await esbuild.build({
     entryPoints: [join(ROOT, 'functions', slug, 'index.ts')],
@@ -69,7 +85,7 @@ export async function buildFunction(slug = 'horton'): Promise<Record<string, Uin
     format: 'esm',
     platform: 'node',
     banner: { js: BANNER },
-    plugins: [bundleFixes],
+    plugins: [dedupePi, bundleFixes],
     logLevel: 'warning',
   });
   return { 'index.mjs': result.outputFiles[0].contents };
