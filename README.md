@@ -1,9 +1,9 @@
+<img src="packages/agents-server-ui/src/assets/neon-factory.svg" />
+
 # Electric Agents on Neon
 > an unofficial proof of concept!
 
-Now that Neon [has Realtime](https://neon.com/docs/realtime/overview) and [Durable Streams](https://neon.com/docs/compute/functions/durable-streams), you can run the [Electric Agents](https://electric.ax/agents/) serverless agents runtime on Neon.
-
-The agent handlers run as Neon Functions. Streams run on the Neon Durable Streams Function template. The console reads live data through Neon Realtime.
+Now that Neon [has Realtime](https://neon.com/docs/realtime/overview) and [Durable Streams](https://neon.com/docs/compute/functions/durable-streams), you can run the [Electric Agents](https://electric.ax/agents/) serverless agents runtime on Neon. The agent handlers run as Neon Functions, streams run on the Neon Durable Streams Function template and the console reads live data through Neon Realtime.
 
 ## Prerequisites
 
