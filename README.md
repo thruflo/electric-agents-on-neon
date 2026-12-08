@@ -5,6 +5,8 @@
 
 Now that Neon [has Realtime](https://neon.com/docs/realtime/overview) and [Durable Streams](https://neon.com/docs/compute/functions/durable-streams), you can run the [Electric Agents](https://electric.ax/agents/) serverless agents runtime on Neon. The agent handlers run as Neon Functions, streams run on the Neon Durable Streams Function template and the console reads live data through Neon Realtime.
 
+<img src="screenshot.png" />
+
 ## Prerequisites
 
 You need Node 24, `pnpm`, the Neon CLI (logged in) and a Neon project on PG18 in a region that supports Functions and Realtime.
