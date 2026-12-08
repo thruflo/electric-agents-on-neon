@@ -1,8 +1,8 @@
 packages:
-  - examples/*
   - functions/*
   - packages/*
 
 patchedDependencies:
   '@neon/durable-streams@0.0.1': patches/@neon__durable-streams@0.0.1.patch
   '@electric-ax/agents-runtime': patches/@electric-ax__agents-runtime.patch
+  '@electric-ax/agents-server@0.6.4': patches/@electric-ax__agents-server@0.6.4.patch

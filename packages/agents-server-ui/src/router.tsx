@@ -231,7 +231,7 @@ function RootShell(): React.ReactElement {
       const entityUrl = activeEntityUrl
       if (!entityUrl || !signalEntity) return false
       const tx = signalEntity({ entityUrl, signal, reason })
-      tx.when(`settled`).catch(() => {})
+      tx.isPersisted.promise.catch(() => {})
       return true
     },
     [activeEntityCanReceiveSignal, activeEntityUrl, signalEntity]
@@ -245,14 +245,14 @@ function RootShell(): React.ReactElement {
       signal: `SIGSTOP`,
       reason: `Stopped immediately from keyboard`,
     })
-    stopTx.when(`settled`)
+    stopTx.isPersisted.promise
       .then(() => {
         const interruptTx = signalEntity({
           entityUrl,
           signal: `SIGINT`,
           reason: `Interrupted current run for immediate stop`,
         })
-        interruptTx.when(`settled`).catch(() => {})
+        interruptTx.isPersisted.promise.catch(() => {})
       })
       .catch(() => {})
     return true
@@ -560,7 +560,8 @@ function SettingsCategoryPage(): React.ReactElement {
     case `account`:
       return <AccountPage />
     case `servers`:
-      return <ServersPage />
+      // Neon Agents: no server management on the web (one server: this origin).
+      return window.electronAPI ? <ServersPage /> : <GeneralPage />
     case `credentials`:
       return <CredentialsPage />
     case `command-line`:

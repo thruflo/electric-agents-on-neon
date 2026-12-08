@@ -74,7 +74,7 @@ export function McpServersPage(): React.ReactElement {
         >
           <SettingsPanel>
             <Text size={2} tone="muted">
-              Run Neon Agents on your machine to manage MCP servers here.
+              Run Electric Agents on your machine to manage MCP servers here.
             </Text>
           </SettingsPanel>
         </SettingsSection>

@@ -12,8 +12,6 @@ import {
   type LocalRuntimeStatus,
 } from '../../../lib/server-connection'
 import {
-  createRunnersCollection,
-  createRunnerRuntimeDiagnosticsCollection,
   useElectricAgents,
   type ElectricRunner,
   type ElectricRunnerRuntimeDiagnostics,
@@ -181,16 +179,11 @@ export function LocalRuntimePage(): React.ReactElement {
     selectedConnection?.localRuntimeStatus ??
     (selectedServer?.localRuntimeEnabled === false ? `disabled` : `stopped`)
   const selectedServerIsActive = selectedServer?.id === state?.activeServer?.id
-  const selectedServerRunnersCollection = useAsyncCollection(
-    () =>
-      !selectedServer?.url || selectedServerIsActive
-        ? null
-        : createRunnersCollection(selectedServer.url),
-    [selectedServer?.url, selectedServerIsActive]
-  )
+  // Neon Agents: no per-server runners or runtime-diagnostics collections (the seal serves
+  // only this tenant's tables; this page renders only on desktop).
   const runnersCollection = selectedServerIsActive
     ? activeRunnersCollection
-    : selectedServerRunnersCollection
+    : null
   const runnerId = state?.pullWakeRunnerId ?? null
   const { data: runnerRows = [] } = useLiveQuery(
     (query) => {
@@ -202,20 +195,7 @@ export function LocalRuntimePage(): React.ReactElement {
   )
   const runner = runnerRows[0] ?? null
   const healthEndpoint = runnerHealthEndpoint(selectedServer?.url, runnerId)
-  const diagnosticsCollection = useAsyncCollection(
-    () =>
-      !selectedServer?.url || !runnerId
-        ? null
-        : createRunnerRuntimeDiagnosticsCollection(selectedServer.url, runnerId),
-    [selectedServer?.url, runnerId]
-  )
-  const { data: runtimeDiagnosticsRows = [] } = useLiveQuery(
-    (query) => {
-      if (!diagnosticsCollection) return undefined
-      return query.from({ diagnostics: diagnosticsCollection })
-    }
-  )
-  const runnerTelemetry = runtimeDiagnosticsRows[0] ?? null
+  const runnerTelemetry = null as ElectricRunnerRuntimeDiagnostics | null
   const health = runnerHealth(runner, runnerTelemetry, now)
   const healthTone = RUNNER_HEALTH_TONES[health.status]
   const diagnostics: RunnerDiagnostics | null =
@@ -297,11 +277,11 @@ export function LocalRuntimePage(): React.ReactElement {
       <SettingsScreen title="Local Runtime">
         <SettingsSection
           title="About"
-          description="The local runtime is bundled with the Neon Agents desktop app. The web build connects to a remote agents-server instead."
+          description="The local runtime is bundled with the Electric Agents desktop app. The web build connects to a remote agents-server instead."
         >
           <SettingsPanel>
             <Text size={2} tone="muted">
-              Run Neon Agents on your machine to manage the bundled local
+              Run Electric Agents on your machine to manage the bundled local
               Horton runtime here.
             </Text>
           </SettingsPanel>
@@ -597,39 +577,4 @@ function RuntimeServerSelect({
       </Select.Content>
     </Select.Root>
   )
-}
-
-/**
- * Realtime collections are created asynchronously (they need a sealed query). Creates the
- * collection when `deps` change, exposes it once ready, and cleans it up when replaced/unmounted.
- */
-function useAsyncCollection<T extends { cleanup: () => unknown }>(
-  create: () => Promise<T> | null,
-  deps: ReadonlyArray<unknown>
-): T | null {
-  const [collection, setCollection] = useState<T | null>(null)
-  useEffect(() => {
-    const pending = create()
-    let current: T | null = null
-    let cancelled = false
-    setCollection(null)
-    pending
-      ?.then((created) => {
-        if (cancelled) {
-          void created.cleanup()
-          return
-        }
-        current = created
-        setCollection(created)
-      })
-      .catch((err: unknown) => {
-        console.error(`Failed to create runtime collection`, err)
-      })
-    return () => {
-      cancelled = true
-      if (current) void current.cleanup()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
-  return collection
 }

@@ -1,0 +1,221 @@
+diff --git a/dist/entrypoint.js b/dist/entrypoint.js
+index 2613460fb21661460ca1ea14d59a4389a82b601a..3f75cfc6b6aef5d8ee6940653bc2d0bc1be9479a 100755
+--- a/dist/entrypoint.js
++++ b/dist/entrypoint.js
+@@ -19,7 +19,7 @@ import { SpanKind, SpanStatusCode, context, propagation, trace } from "@opentele
+ import { Type } from "@sinclair/typebox";
+ import pino from "pino";
+ import Ajv from "ajv";
+-import { createHash, createPrivateKey, createPublicKey, generateKeyPairSync, randomUUID, sign } from "node:crypto";
++import { createHash, createHmac, createPrivateKey, createPublicKey, generateKeyPairSync, randomUUID, sign, timingSafeEqual } from "node:crypto";
+ import fastq from "fastq";
+ import { ShapeStream, isChangeMessage, isControlMessage } from "@electric-sql/client";
+ 
+@@ -431,6 +431,29 @@ function createDb(postgresUrl) {
+ 		max: poolMax,
+ 		fetch_types: true
+ 	});
++	// neon-agents patch: ELECTRIC_AGENTS_LISTEN_DATABASE_URL puts LISTEN (the scheduler's) on its own direct connection,
++	// so the pool can use a PgBouncer transaction-mode URL (where LISTEN silently receives nothing). The connection is
++	// pinged every 20 s, so a server-side idle_session_timeout (e.g. `options=-c idle_session_timeout=…` in that URL)
++	// only reaps it once this process is frozen or gone. client.end() also ends it.
++	const listenUrl = process.env.ELECTRIC_AGENTS_LISTEN_DATABASE_URL;
++	if (listenUrl) {
++		const listenClient = postgres(listenUrl, {
++			max: 1,
++			onnotice: () => {}
++		});
++		client.listen = (...args) => listenClient.listen(...args);
++		const ping = setInterval(() => {
++			const conn = listenClient.listen.sql;
++			if (conn) conn`select 1`.catch(() => {});
++		}, 2e4);
++		ping.unref?.();
++		const end = client.end;
++		client.end = async (...args) => {
++			clearInterval(ping);
++			await Promise.allSettled([listenClient.listen.sql?.end(...args), listenClient.end(...args)]);
++			return end(...args);
++		};
++	}
+ 	const db = drizzle(client, { schema: schema_exports });
+ 	return {
+ 		db,
+@@ -1423,7 +1446,9 @@ async function serveAgentUi(request) {
+ const LOG_LEVEL = process.env.ELECTRIC_AGENTS_LOG_LEVEL ?? `info`;
+ const IS_ELECTRON_MAIN = Boolean(process.versions.electron);
+ const USE_FILE_LOGS = process.env.ELECTRIC_AGENTS_LOG_FILE !== `false`;
+-const USE_PRETTY_LOGS = LOG_LEVEL !== `silent` && !process.env.VITEST && !IS_ELECTRON_MAIN;
++// neon-agents patch: JSON lines on stdout, never pino-pretty (its transport can't load from a bundle).
++const USE_PRETTY_LOGS = false;
++const USE_STDOUT_LOGS = true;
+ let _logger;
+ function getLogger() {
+ 	if (_logger) return _logger;
+@@ -1441,6 +1466,7 @@ function getLogger() {
+ 	} catch (err) {
+ 		process.stderr.write(`[agents-server] Failed to initialize file logging: ${err instanceof Error ? err.message : err}\n`);
+ 	}
++	if (USE_STDOUT_LOGS) streams.push({ stream: process.stdout });
+ 	try {
+ 		if (USE_PRETTY_LOGS) streams.push({ stream: pino.transport({
+ 			target: `pino-pretty`,
+@@ -5340,6 +5366,10 @@ var EntityManager = class {
+ 	async evaluateWakes(sourceUrl, event) {
+ 		return await withSpan(`electric_agents.evaluateWakes`, async (span) => {
+ 			span.setAttribute(ATTR.WAKE_SOURCE, sourceUrl);
++			// neon-agents patch: without Electric the wake registry cache is only loaded at boot, so registrations made by
++			// another instance (e.g. a second Function isolate) are invisible. Re-read this source's rows (indexed) before
++			// evaluating.
++			if (!this.wakeRegistry.syncElectricUrl) await this.wakeRegistry.refreshSource(sourceUrl, this.tenantId).catch((err) => serverLog.warn(`[agent-server] wake registry refresh failed:`, err));
+ 			const results = this.wakeRegistry.evaluate(sourceUrl, event, this.tenantId);
+ 			span.setAttribute(`electric_agents.wake.subscriber_count`, results.length);
+ 			const settled = await Promise.allSettled(results.map((result) => this.deliverWakeResult(result)));
+@@ -7908,6 +7938,19 @@ function claimTokenFromRequest(request) {
+ 	if (electricClaimToken) return electricClaimToken;
+ 	return request.headers.get(`authorization`)?.replace(/^Bearer\s+/i, ``).trim() || void 0;
+ }
++// neon-agents patch: the wake's `streams[].offset` (the runtime's notification offset: catch-up events at or after it
++// count as fresh wake/inbox input) is the first unacked frame, not the stream tail. Neon DS creates a wake a moment
++// after the first append, so a wake often covers several frames (e.g. two child wakes); with the tail only the last
++// one counted as fresh and the rest were acked unhandled. Item offsets are frame end offsets
++// (`<16-digit ordinal>_<history>`), so the first unacked frame is acked ordinal + 1 (falls back to the tail when the
++// history changed, e.g. across a fork, or the format is unknown).
++function firstUnackedOffset(stream) {
++	const acked = stream.acked_offset, tail = stream.tail_offset;
++	const re = /^(\d{16})_([0-9a-f]{32})$/;
++	const a = typeof acked === `string` ? re.exec(acked) : null, t = re.exec(tail);
++	if (!a || !t || !(acked < tail) || (a[2] !== t[2] && BigInt(a[1]) !== 0n)) return tail;
++	return `${(BigInt(a[1]) + 1n).toString().padStart(16, `0`)}_${t[2]}`;
++}
+ function newWebhookPayload(body) {
+ 	if (!body || typeof body.subscription_id !== `string` || typeof body.wake_id !== `string` || typeof body.generation !== `number` || typeof body.callback_url !== `string` || typeof body.callback_token !== `string` || !Array.isArray(body.streams)) return null;
+ 	const streamInfos = body.streams;
+@@ -7918,7 +7961,7 @@ function newWebhookPayload(body) {
+ 		wakeId: body.wake_id,
+ 		generation: body.generation,
+ 		primaryStream: withLeadingSlash(selectedStream.path),
+-		tailOffset: selectedStream.tail_offset,
++		tailOffset: firstUnackedOffset(selectedStream),
+ 		callbackUrl: body.callback_url,
+ 		callbackToken: body.callback_token
+ 	};
+@@ -8691,6 +8734,31 @@ var EntityBridgeManager = class {
+ 
+ //#endregion
+ //#region src/claim-write-token-store.ts
++// neon-agents patch: claim write tokens are kept in memory by the instance that minted them, so a handler that
++// claims through one instance and writes through another gets 401 "Invalid write token". Instead, tokens are
++// `<nonce>.<expiresAtMs>.<hmac(service, streamPath, nonce, exp)>`, keyed by ELECTRIC_AGENTS_CLAIM_TOKEN_SECRET (required),
++// and every instance accepts any validly signed, unexpired token for the stream (constant-time compare). Expiry:
++// ELECTRIC_AGENTS_CLAIM_TOKEN_TTL_MS, default 1 h. Trade-off: until then, writes from a superseded claim are not fenced
++// and a token stays valid after its claim is released (DS still fences heartbeat/done by wake generation).
++function claimTokenSecret() {
++	const secret = process.env.ELECTRIC_AGENTS_CLAIM_TOKEN_SECRET?.trim();
++	if (!secret) throw new Error(`ELECTRIC_AGENTS_CLAIM_TOKEN_SECRET is required (neon-agents patch)`);
++	return secret;
++}
++function claimTokenMac(service, streamPath, nonce, exp) {
++	return createHmac(`sha256`, claimTokenSecret()).update(`${service}\0${streamPath}\0${nonce}\0${exp}`).digest(`base64url`);
++}
++function signClaimToken(service, streamPath, nonce) {
++	const exp = Date.now() + Number(process.env.ELECTRIC_AGENTS_CLAIM_TOKEN_TTL_MS ?? 36e5);
++	return `${nonce}.${exp}.${claimTokenMac(service, streamPath, nonce, exp)}`;
++}
++function verifyClaimToken(service, streamPath, token) {
++	const [nonce, exp, mac, extra] = token.split(`.`);
++	if (!nonce || !exp || !mac || extra !== void 0 || !(Number(exp) > Date.now())) return false;
++	const want = Buffer.from(claimTokenMac(service, streamPath, nonce, exp));
++	const got = Buffer.from(mac);
++	return got.length === want.length && timingSafeEqual(got, want);
++}
+ var ClaimWriteTokenStore = class {
+ 	claimsByStream = new Map();
+ 	streamKeysByConsumer = new Map();
+@@ -8699,7 +8767,7 @@ var ClaimWriteTokenStore = class {
+ 		const consumerKey = this.consumerKey(service, consumerId);
+ 		const previousClaimForStream = this.claimsByStream.get(streamKey);
+ 		if (previousClaimForStream) this.removeConsumerStream(this.consumerKey(service, previousClaimForStream.consumerId), streamKey);
+-		const token = randomUUID();
++		const token = signClaimToken(service, streamPath, randomUUID());
+ 		this.claimsByStream.set(streamKey, {
+ 			token,
+ 			consumerId
+@@ -8708,7 +8776,10 @@ var ClaimWriteTokenStore = class {
+ 		return token;
+ 	}
+ 	isValid(service, streamPath, token) {
+-		return this.claimsByStream.get(this.streamKey(service, streamPath))?.token === token;
++		if (typeof token !== `string`) return false;
++		// neon-agents patch: any instance may have minted it, and another instance's map may hold a stale claim (its
++		// release went elsewhere), so only the signature counts.
++		return verifyClaimToken(service, streamPath, token);
+ 	}
+ 	owns(service, streamPath, consumerId) {
+ 		return this.claimsByStream.get(this.streamKey(service, streamPath))?.consumerId === consumerId;
+@@ -9947,6 +10018,30 @@ var WakeRegistry = class {
+ 			for (const dbId of toRemove) this.removeCachedRegistrationByDbId(dbId);
+ 		}
+ 	}
++	// neon-agents patch: sync one source's cached registrations with PG (see EntityManager.evaluateWakes).
++	async refreshSource(sourceUrl, tenantId) {
++		const resolvedTenantId = this.resolveTenantId(tenantId);
++		const rows = await this.db.select().from(wakeRegistrations).where(and(eq(wakeRegistrations.tenantId, resolvedTenantId), eq(wakeRegistrations.sourceUrl, sourceUrl)));
++		const ids = new Set(rows.map((row) => row.id));
++		for (const reg of [...this.registrationCache.get(this.cacheKey(resolvedTenantId, sourceUrl)) ?? []]) if (!ids.has(reg.dbId)) this.removeCachedRegistrationByDbId(reg.dbId);
++		for (const row of rows) {
++			if (this.findCachedRegistration(row.id)) continue;
++			this.upsertCachedRegistration({
++				tenantId: row.tenantId,
++				subscriberUrl: row.subscriberUrl,
++				sourceUrl: row.sourceUrl,
++				condition: row.condition,
++				debounceMs: row.debounceMs || void 0,
++				timeoutMs: row.timeoutMs || void 0,
++				oneShot: row.oneShot,
++				includeResponse: row.includeResponse === false ? false : void 0,
++				manifestKey: row.manifestKey ?? void 0,
++				dbId: row.id,
++				createdAt: row.createdAt,
++				timeoutConsumed: row.timeoutConsumed
++			});
++		}
++	}
+ 	async loadRegistrations() {
+ 		const rows = this.tenantId === null ? await this.db.select().from(wakeRegistrations) : await this.db.select().from(wakeRegistrations).where(eq(wakeRegistrations.tenantId, this.tenantId));
+ 		this.resetCachedRegistrations();
+@@ -10496,7 +10591,9 @@ var ElectricAgentsServer = class {
+ 				streamClient: this.streamClient,
+ 				electricUrl: this.options.electricUrl,
+ 				electricSecret: this.options.electricSecret,
+-				pgSync: this.options.pgSync
++				pgSync: this.options.pgSync,
++				// neon-agents patch: pass-through (e.g. startScheduler/rehydrateOnStart: false on follower isolates).
++				...this.options.standaloneRuntimeOptions
+ 			});
+ 			this.electricAgentsManager = this.standaloneRuntime.manager;
+ 			this.entityBridgeManager = this.standaloneRuntime.entityBridgeManager;
+@@ -10776,6 +10873,7 @@ async function main() {
+ 
+ //#endregion
+ //#region src/entrypoint.ts
+-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
++// neon-agents patch: library only (embedded in a Neon Function): export the server + env mapping; never run main().
++export { ElectricAgentsServer, resolveElectricAgentsEntrypointOptions };
+ 
+ //#endregion
+\ No newline at end of file
+diff --git a/package.json b/package.json
+index ebcdced889976ad1e9f428459d3602d3b618eb9c..815fd0995aee49e4565ce6d73d925132f50c6039 100644
+--- a/package.json
++++ b/package.json
+@@ -31,7 +31,8 @@
+         "default": "./dist/index.cjs"
+       }
+     },
+-    "./package.json": "./package.json"
++    "./package.json": "./package.json",
++    "./entrypoint": "./dist/entrypoint.js"
+   },
+   "sideEffects": false,
+   "dependencies": {

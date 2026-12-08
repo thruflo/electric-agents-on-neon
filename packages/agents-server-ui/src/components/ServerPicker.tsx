@@ -158,18 +158,21 @@ export function ServerPicker(): React.ReactElement {
             isDesktop={isDesktop}
           />
         ))}
-        {servers.length > 0 && <Menu.Separator />}
-        <Menu.Item
-          onSelect={() =>
-            navigate({
-              to: `/settings/$category`,
-              params: { category: `servers` },
-            })
-          }
-        >
-          <Icon icon={Server} size={2} />
-          <Text size={2}>Servers...</Text>
-        </Menu.Item>
+        {/* Neon Agents: no server management on the web (one server). */}
+        {isDesktop && servers.length > 0 && <Menu.Separator />}
+        {isDesktop && (
+          <Menu.Item
+            onSelect={() =>
+              navigate({
+                to: `/settings/$category`,
+                params: { category: `servers` },
+              })
+            }
+          >
+            <Icon icon={Server} size={2} />
+            <Text size={2}>Servers...</Text>
+          </Menu.Item>
+        )}
       </Menu.Content>
     </Menu.Root>
   )

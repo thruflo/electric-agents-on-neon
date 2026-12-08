@@ -93,8 +93,8 @@ describe(`createSendCommentAction`, () => {
     const firstTx = sendComment({ body: `first` })
     const secondTx = sendComment({ body: `second` })
     await Promise.all([
-      firstTx.when(`settled`),
-      secondTx.when(`settled`),
+      firstTx.isPersisted.promise,
+      secondTx.isPersisted.promise,
     ])
 
     expect(optimistic).toHaveLength(2)
@@ -139,7 +139,7 @@ describe(`createSendCommentAction`, () => {
       replyTo,
       targetSnapshot,
     })
-    await tx.when(`settled`)
+    await tx.isPersisted.promise
 
     expect(optimistic).toHaveLength(1)
     expect(optimistic[0]).toMatchObject({
@@ -183,7 +183,7 @@ describe(`createSendCommentAction`, () => {
 
     const tx = sendComment({ body: `blocked` })
 
-    await expect(tx.when(`settled`)).rejects.toThrow(`No write access`)
+    await expect(tx.isPersisted.promise).rejects.toThrow(`No write access`)
   })
 })
 

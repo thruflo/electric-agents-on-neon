@@ -146,7 +146,7 @@ function EntityTitle({
     setDraftTitle(nextTitle)
     if (nextTitle === title || !setEntityTitle) return
     const tx = setEntityTitle({ entityUrl: entity.url, title: nextTitle })
-    void tx.when(`settled`).catch(() => {
+    void tx.isPersisted.promise.catch(() => {
       setDraftTitle(title)
     })
   }

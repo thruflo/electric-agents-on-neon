@@ -1,37 +1,34 @@
 #!/usr/bin/env bash
-# Step 3b smoke test: Horton (claude-opus-4-7) + worker (claude-sonnet-4-6) on the `horton` Neon Function.
-# Requires `pnpm dev` running and `pnpm register` done for the current tunnel.
-#  1. spawn /horton/<id>, send a chat message, wait for Horton's reply (expects "391").
-#  2. ask Horton to delegate to a worker (spawn_worker, bash tool), wait for the relayed worker output.
+# Smoke test: Horton (claude-opus-4-7) + worker (claude-sonnet-4-6) on the `horton` Neon Function.
+# Requires the Functions deployed and registered (`pnpm bootstrap`). Asserts, each within SMOKE_TIMEOUT s (120):
+#  1. chat: Horton's reply contains "391" (17 * 23).
+#  2. delegation (Horton also has bash, so its reply alone proves nothing): a /worker/ child of Horton exists,
+#     the worker's own bash tool call returned "hello-from-worker", and Horton's latest reply relays it.
 # Pass `--chat-only` to skip step 2.
-set -euo pipefail
-cd "$(dirname "$0")/.."
-E=node_modules/.bin/electric-ax
+source "$(dirname "$0")/smoke-env.sh"
 ID="/horton/smoke-$(date +%s)"
-TIMEOUT="${SMOKE_TIMEOUT:-240}"
+TIMEOUT="${SMOKE_TIMEOUT:-120}"
+WORKER=""
 
-wait_for() { # <grep pattern> <label>
-  local start=$(date +%s)
-  while (( $(date +%s) - start < TIMEOUT )); do
-    sleep 5
-    if $E agents view "$ID" 2>/dev/null | sed -n '/^\/horton\//,$p' | grep -q "$1"; then
-      echo "t=$(( $(date +%s) - start ))s $2 ok"
-      return 0
-    fi
-  done
-  echo "SMOKE FAILED: no $2 from $ID within ${TIMEOUT}s" >&2
-  exit 1
+on_fail() {
+  $E agents ps --parent "$ID" 2>&1 || true
+  stream "$ID" summary 8 || true
+  [[ -n "$WORKER" ]] && stream "$WORKER" summary 8 || true
 }
+reply_has() { stream "$ID" reply | grep -q "$1"; }
+worker_spawned() { WORKER=$($E agents ps --parent "$ID" 2>/dev/null | grep -o '/worker/[^ ]*' | head -1); [[ -n "$WORKER" ]]; }
+worker_ran_bash() { stream "$WORKER" tool bash | grep -q 'hello-from-worker'; }
 
 $E agents spawn "$ID"
 $E agents send "$ID" "Hi Horton! In one short sentence: what is 17 * 23?"
-wait_for '391' 'chat reply'
+wait_for "$TIMEOUT" "chat: Horton replies 391" reply_has 391
 
 if [[ "${1:-}" != "--chat-only" ]]; then
   $E agents send "$ID" "Please use spawn_worker to dispatch a worker (tools: bash) that runs 'echo hello-from-worker && uname -s' and reports the output. Then tell me exactly what it printed."
-  wait_for 'Linux' 'worker result relayed'
-  $E agents ps --parent "$ID"
+  wait_for "$TIMEOUT" "delegation: a /worker/ child of $ID" worker_spawned
+  wait_for "$TIMEOUT" "delegation: $WORKER's bash returned hello-from-worker" worker_ran_bash
+  wait_for "$TIMEOUT" "delegation: Horton relays hello-from-worker" reply_has hello-from-worker
 fi
-echo "--- horton (tail) ---"
-$E agents view "$ID" 2>/dev/null | tail -8
-echo "SMOKE OK: $ID"
+echo "--- horton reply"
+stream "$ID" reply | sed -n 1,8p
+echo "SMOKE OK: $ID${WORKER:+ -> $WORKER}"

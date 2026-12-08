@@ -8,9 +8,7 @@
 //   the runtime `{ provider: 'anthropic', model: '<id>' }`, which it resolves with pi-ai `getModel`. So we
 //   build the catalogs here (Horton: opus default; worker: sonnet only, so the opus model Horton passes on
 //   in spawn_worker args falls back to sonnet).
-// - AI Gateway: pi-ai's `getModel` returns its registry objects by reference, so pointing every Anthropic
-//   model's `baseUrl` at `$NEON_AI_GATEWAY_BASE_URL/anthropic` redirects all calls (agent loop, title
-//   generation, fetch_url summaries) with no patch. Auth: ANTHROPIC_API_KEY = gateway token (x-api-key).
+// - AI Gateway: ../shared/ai-gateway.ts (rewrites pi-ai's Anthropic model registry in place).
 // - Reasoning: the built-ins default to `minimal` unless spawned with reasoningEffort, so a `streamFn`
 //   (a supported registerHorton/registerWorker option) forces `high` on reasoning models.
 import {
@@ -21,20 +19,13 @@ import {
   type BuiltinModelCatalog,
 } from '@electric-ax/agents';
 import { createEntityRegistry } from '@electric-ax/agents-runtime';
-import { getModels, streamSimple } from '@mariozechner/pi-ai';
+import { streamSimple } from '@mariozechner/pi-ai';
 import type { StreamFn } from '@mariozechner/pi-agent-core';
+import { useAiGateway } from '../shared/ai-gateway.js';
 
 export const HORTON_MODEL_ID = 'claude-opus-4-7';
 export const WORKER_MODEL_ID = 'claude-sonnet-4-6';
 export const REASONING = 'high' as const;
-
-export function useAiGateway(): void {
-  const gateway = process.env.NEON_AI_GATEWAY_BASE_URL;
-  if (!gateway) return;
-  if (process.env.NEON_AI_GATEWAY_TOKEN) process.env.ANTHROPIC_API_KEY = process.env.NEON_AI_GATEWAY_TOKEN;
-  const baseUrl = `${gateway.replace(/\/$/, '')}/anthropic`;
-  for (const model of getModels('anthropic')) model.baseUrl = baseUrl;
-}
 
 function catalog(defaultId: string, ids: string[]): BuiltinModelCatalog {
   const all = listBuiltinModelChoices(['anthropic']);
@@ -52,6 +43,7 @@ const streamFn: StreamFn = (model, context, options) =>
 export const electricTools = createBuiltinElectricTools();
 
 export function createHortonRegistry(workingDirectory: string) {
+  useAiGateway();
   const registry = createEntityRegistry();
   registerHorton(registry, {
     workingDirectory,

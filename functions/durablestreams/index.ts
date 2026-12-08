@@ -59,8 +59,13 @@ const streams = createDurableStreams({
   // This server-side key grants every operation in one tenant. Replace both hooks
   // with your application's identity and permission checks for multiple users.
   auth: { authenticate, authorize: () => true },
-  // POC: durable subscriptions (webhooks to agents-server via the tunnel).
-  subscriptions: { keyring: parseSubscriptionKeyring(required('DURABLE_STREAMS_KEYRING')) },
+  // POC: durable subscriptions (webhooks to agents-server, the `agents` Function). webhookTimeoutMs 30 s (default 5 s):
+  // a cold agents isolate takes ~6 s to answer its first wake; a 5 s abort made DS redeliver the same wake, which
+  // then ran twice (FENCED heartbeat/done, 401 write tokens on the loser).
+  subscriptions: {
+    keyring: parseSubscriptionKeyring(required('DURABLE_STREAMS_KEYRING')),
+    webhookTimeoutMs: 30_000,
+  },
   onError: (error) =>
     console.error(
       'Durable Streams request failed',

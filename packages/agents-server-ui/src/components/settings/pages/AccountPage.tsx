@@ -54,7 +54,7 @@ export function AccountPage(): React.ReactElement {
       <SettingsScreen title="Account">
         <SettingsSection
           title="Electric Cloud"
-          description="Sign-in is only available in the desktop build of Neon Agents."
+          description="Sign-in is only available in the desktop build of Electric Agents."
         >
           <SettingsPanel>
             <Text size={2} tone="muted">
@@ -78,7 +78,7 @@ export function AccountPage(): React.ReactElement {
         title="Electric Cloud"
         description={
           isSignedIn
-            ? `Signed in. Your local Neon Agents runtime can authenticate against Electric Cloud as this user.`
+            ? `Signed in. Your local Electric Agents runtime can authenticate against Electric Cloud as this user.`
             : `Sign in with the same provider you use on the Electric Cloud dashboard. Your JWT is stored encrypted on this machine.`
         }
       >

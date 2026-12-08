@@ -14,3 +14,10 @@ export function upsertEnv(values) {
   }
   writeFileSync(ENV_PATH, text, { mode: 0o600 });
 }
+
+/** The direct (unpooled) DB URL for scripts, with sslmode=verify-full (pg warns that `require` means verify-full). */
+export const directDbUrl = (env = process.env) => {
+  const url = new URL(env.DATABASE_URL_UNPOOLED);
+  url.searchParams.set('sslmode', 'verify-full');
+  return url.href;
+};

@@ -3,7 +3,7 @@ import type { RealtimeClient, SealedLiveQuery } from '@neon/realtime/client'
 
 // Neon Realtime wiring for the app collections (replaces the Electric shape proxy).
 //
-// The local seal endpoint (scripts/seal-server.mjs, started by `pnpm dev` on :4438) maps a
+// The local seal endpoint (scripts/seal-server.mjs, `/seal` on the `pnpm dev` server, same origin) maps a
 // collection name to a fixed SQL template and returns `{query, url}`. Seals expire after 60 s;
 // collections renew them through `refreshQuery`, which calls the same endpoint again.
 
@@ -13,23 +13,18 @@ export type SealCollection =
   | `runners`
   | `users`
   | `entity_effective_permissions`
-  | `runner_runtime_diagnostics`
 
 type SealResponse = { query: SealedLiveQuery<unknown>; url: string }
 
-const SEAL_URL: string =
-  (import.meta.env.VITE_NEON_AGENTS_SEAL_URL as string | undefined) ??
-  `${window.location.protocol}//${window.location.hostname}:4438/seal`
+const SEAL_URL = `/seal`
 
-// One multiplexed WebSocket per Realtime endpoint (in practice exactly one).
-const clients = new Map<string, RealtimeClient>()
+// One multiplexed WebSocket, created on the first seal (the seal response carries the URL).
+let client: RealtimeClient | undefined
 
 function getClient(url: string): RealtimeClient {
-  const existing = clients.get(url)
-  if (existing) return existing
-  const client = createRealtimeClient({
+  client ??= createRealtimeClient({
     url,
-    // Keep the Electric shape value types the UI's zod schemas expect: timestamps stay
+    // Keep Electric's shape value types, which the UI's row types assume: timestamps stay
     // PostgreSQL text and int8 becomes a number (Electric's `parser.int8: Number`).
     parsers: {
       [pgTypeOids.int8]: (value: string) => Number(value),
@@ -38,7 +33,6 @@ function getClient(url: string): RealtimeClient {
       [pgTypeOids.timestamptz]: (value: string) => value,
     },
   })
-  clients.set(url, client)
   return client
 }
 

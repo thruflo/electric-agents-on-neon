@@ -6,6 +6,5 @@ node_modules/
 node_modules/
 dist/
 logs/
-.build/
 docs/
 STATUS*.md

@@ -8,12 +8,11 @@
 // scoped to the tenant only (the agents-server's `permissionBypass` shape). Column lists mirror the
 // published agents-server Electric proxy (`electric-proxy-router`), plus
 // `entity_types.externally_writable_collections` which the vendored UI reads.
-import { createServer } from 'node:http';
 import { createRealtime, rawSql } from '@neon/realtime/server';
 
 export const SEAL_QUERIES = {
   entities: {
-    sql: `SELECT url, type, status, dispatch_policy, tags, spawn_args, sandbox, parent, created_by, type_revision, inbox_schemas, state_schemas, created_at, updated_at FROM entities WHERE tenant_id = $1`,
+    sql: `SELECT url, type, status, dispatch_policy, tags, COALESCE(spawn_args, '{}'::jsonb) AS spawn_args, sandbox, parent, created_by, type_revision, inbox_schemas, state_schemas, created_at, updated_at FROM entities WHERE tenant_id = $1`,
   },
   entity_types: {
     sql: `SELECT name, description, creation_schema, inbox_schemas, state_schemas, slash_commands, serve_endpoint, default_dispatch_policy, externally_writable_collections, revision, created_at, updated_at FROM entity_types WHERE tenant_id = $1`,
@@ -27,18 +26,12 @@ export const SEAL_QUERIES = {
   entity_effective_permissions: {
     sql: `SELECT id, entity_url, source_entity_url, source_grant_id, permission, subject_kind, subject_value, expires_at, created_at FROM entity_effective_permissions WHERE tenant_id = $1`,
   },
-  runner_runtime_diagnostics: {
-    sql: `SELECT runner_id, owner_principal, wake_stream_offset, last_seen_at, liveness_lease_expires_at, diagnostics, updated_at FROM runner_runtime_diagnostics WHERE tenant_id = $1 AND runner_id = $2`,
-    params: ['runnerId'],
-  },
 };
 
-/** Database name embedded in every capability: NEON_REALTIME_DB, else the DATABASE_URL path. */
+/** Database name embedded in every capability: the DATABASE_URL path. */
 export function realtimeDbName(env = process.env) {
-  if (env.NEON_REALTIME_DB) return env.NEON_REALTIME_DB;
-  const url = env.DATABASE_URL_UNPOOLED ?? env.DATABASE_URL;
-  if (!url) throw new Error('set DATABASE_URL (or NEON_REALTIME_DB) to derive the Realtime database name');
-  return decodeURIComponent(new URL(url).pathname.replace(/^\//, '')) || 'neondb';
+  if (!env.DATABASE_URL) throw new Error('set DATABASE_URL to derive the Realtime database name');
+  return decodeURIComponent(new URL(env.DATABASE_URL).pathname.replace(/^\//, ''));
 }
 
 export function createSealer(env = process.env) {
@@ -48,7 +41,7 @@ export function createSealer(env = process.env) {
     db: realtimeDbName(env),
     debugMode: true, // localhost only: full DB diagnostics in subscription errors
   });
-  const tenantId = env.AGENTS_TENANT_ID ?? 'default';
+  const tenantId = 'default'; // agents-server's tenant (the Function doesn't set one)
 
   return async function seal(collection, params = {}) {
     const def = Object.hasOwn(SEAL_QUERIES, collection) ? SEAL_QUERIES[collection] : undefined;
@@ -65,38 +58,33 @@ export function createSealer(env = process.env) {
   };
 }
 
-/** Minimal CORS-enabled HTTP server: the UI is served from :4437, this runs on :4438. */
-export function startSealServer({ port, env = process.env, log = console.log } = {}) {
+/**
+ * Request handler for `POST /seal`. Returns false for any other path, so it can be mounted as middleware (scripts/dev.mjs
+ * mounts it on the Vite dev server). Same origin only: no CORS headers (a sealed query is a Realtime read capability).
+ */
+export function createSealHandler(env = process.env) {
   const seal = createSealer(env);
   const realtimeUrl = env.NEON_REALTIME_URL;
   if (!realtimeUrl) throw new Error('NEON_REALTIME_URL is not set');
-  const cors = {
-    'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'POST, OPTIONS',
-    'access-control-allow-headers': 'content-type',
-  };
   const send = (res, status, body) => {
-    res.writeHead(status, { ...cors, 'content-type': 'application/json', 'cache-control': 'no-store' });
+    res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
     res.end(JSON.stringify(body));
   };
-  const server = createServer(async (req, res) => {
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204, cors);
-      return res.end();
+  return async function handleSeal(req, res) {
+    if (new URL(req.url, 'http://x').pathname !== '/seal') return false;
+    if (req.method !== 'POST') {
+      send(res, 405, { error: 'POST /seal' });
+    } else {
+      try {
+        let raw = '';
+        for await (const chunk of req) raw += chunk;
+        const { collection, params } = JSON.parse(raw || '{}');
+        const query = await seal(collection, params);
+        send(res, 200, { query, url: realtimeUrl });
+      } catch (err) {
+        send(res, err.status ?? 500, { error: String(err.message ?? err) });
+      }
     }
-    if (req.method !== 'POST' || new URL(req.url, 'http://x').pathname !== '/seal') {
-      return send(res, 404, { error: 'POST /seal' });
-    }
-    try {
-      let raw = '';
-      for await (const chunk of req) raw += chunk;
-      const { collection, params } = JSON.parse(raw || '{}');
-      const query = await seal(collection, params);
-      send(res, 200, { query, url: realtimeUrl });
-    } catch (err) {
-      send(res, err.status ?? 500, { error: String(err.message ?? err) });
-    }
-  });
-  server.listen(port, () => log(`[seal] http://localhost:${port}/seal`));
-  return server;
+    return true;
+  };
 }

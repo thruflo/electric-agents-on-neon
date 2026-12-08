@@ -220,7 +220,7 @@ export function SplitMenu({
   const handleKill = () => {
     if (!canSignal || !killEntity || entityUrl === null) return
     const tx = killEntity(entityUrl)
-    tx.when(`settled`).catch(() => {})
+    tx.isPersisted.promise.catch(() => {})
   }
 
   const handleStopImmediately = () => {
@@ -230,14 +230,14 @@ export function SplitMenu({
       signal: `SIGSTOP`,
       reason: `Stopped immediately from tile menu`,
     })
-    stopTx.when(`settled`)
+    stopTx.isPersisted.promise
       .then(() => {
         const interruptTx = signalEntity({
           entityUrl,
           signal: `SIGINT`,
           reason: `Interrupted current run for immediate stop`,
         })
-        interruptTx.when(`settled`).catch(() => {})
+        interruptTx.isPersisted.promise.catch(() => {})
       })
       .catch(() => {})
   }
@@ -249,7 +249,7 @@ export function SplitMenu({
       signal,
       reason: `Sent from tile menu`,
     })
-    tx.when(`settled`).catch(() => {})
+    tx.isPersisted.promise.catch(() => {})
   }
 
   const handleSignalOption = (

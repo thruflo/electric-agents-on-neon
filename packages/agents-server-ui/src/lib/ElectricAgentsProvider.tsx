@@ -221,10 +221,9 @@ export type ElectricEntityEffectivePermission = z.infer<
 // --- Collection factories ---
 //
 // Neon Realtime: each collection subscribes to a sealed query from the local seal endpoint
-// (see `./realtime.ts`). Sealing is a network round trip, so the factories are async. `baseUrl`
-// still identifies the agents server the collections belong to (cache key / collection ids).
+// (see `./realtime.ts`). Sealing is a network round trip, so the factories are async.
 
-async function createEntitiesCollection(_baseUrl: string) {
+async function createEntitiesCollection() {
   const sealed = await sealCollectionQuery<ElectricEntity>(`entities`)
   return createCollection(
     realtimeCollectionOptions({
@@ -235,7 +234,7 @@ async function createEntitiesCollection(_baseUrl: string) {
   )
 }
 
-async function createEntityTypesCollection(_baseUrl: string) {
+async function createEntityTypesCollection() {
   const sealed = await sealCollectionQuery<ElectricEntityType>(`entity_types`)
   return createCollection(
     realtimeCollectionOptions({
@@ -246,18 +245,18 @@ async function createEntityTypesCollection(_baseUrl: string) {
   )
 }
 
-export async function createRunnersCollection(baseUrl: string) {
+export async function createRunnersCollection() {
   const sealed = await sealCollectionQuery<ElectricRunner>(`runners`)
   return createCollection(
     realtimeCollectionOptions({
-      id: `runners:${baseUrl}`,
+      id: `runners`,
       ...sealed,
       getKey: (item) => item.id,
     })
   )
 }
 
-export async function createUsersCollection(_baseUrl: string) {
+export async function createUsersCollection() {
   const sealed = await sealCollectionQuery<ElectricUser>(`users`)
   return createCollection(
     realtimeCollectionOptions({
@@ -268,9 +267,7 @@ export async function createUsersCollection(_baseUrl: string) {
   )
 }
 
-export async function createEntityEffectivePermissionsCollection(
-  _baseUrl: string
-) {
+export async function createEntityEffectivePermissionsCollection() {
   const sealed =
     await sealCollectionQuery<ElectricEntityEffectivePermission>(
       `entity_effective_permissions`
@@ -284,36 +281,14 @@ export async function createEntityEffectivePermissionsCollection(
   )
 }
 
-export async function createRunnerRuntimeDiagnosticsCollection(
-  baseUrl: string,
-  runnerId: string
-) {
-  const sealed = await sealCollectionQuery<ElectricRunnerRuntimeDiagnostics>(
-    `runner_runtime_diagnostics`,
-    { runnerId }
-  )
-  return createCollection(
-    realtimeCollectionOptions({
-      id: `runner-runtime-diagnostics:${baseUrl}:${runnerId}`,
-      ...sealed,
-      getKey: (item) => item.runner_id,
-    })
-  )
-}
-
 type EntitiesCollection = Awaited<ReturnType<typeof createEntitiesCollection>>
 type EntityTypesCollection = Awaited<
   ReturnType<typeof createEntityTypesCollection>
 >
-export type RunnersCollection = Awaited<
-  ReturnType<typeof createRunnersCollection>
->
+type RunnersCollection = Awaited<ReturnType<typeof createRunnersCollection>>
 type UsersCollection = Awaited<ReturnType<typeof createUsersCollection>>
 type EntityEffectivePermissionsCollection = Awaited<
   ReturnType<typeof createEntityEffectivePermissionsCollection>
->
-export type RunnerRuntimeDiagnosticsCollection = Awaited<
-  ReturnType<typeof createRunnerRuntimeDiagnosticsCollection>
 >
 
 type AppCollections = {
@@ -332,11 +307,11 @@ function getOrCreateAppCollections(baseUrl: string): Promise<AppCollections> {
   const collections = (async (): Promise<AppCollections> => {
     const [entities, entityTypes, runners, users, entityEffectivePermissions] =
       await Promise.all([
-        createEntitiesCollection(baseUrl),
-        createEntityTypesCollection(baseUrl),
-        createRunnersCollection(baseUrl),
-        createUsersCollection(baseUrl),
-        createEntityEffectivePermissionsCollection(baseUrl),
+        createEntitiesCollection(),
+        createEntityTypesCollection(),
+        createRunnersCollection(),
+        createUsersCollection(),
+        createEntityEffectivePermissionsCollection(),
       ])
     return { entities, entityTypes, runners, users, entityEffectivePermissions }
   })()

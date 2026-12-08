@@ -134,13 +134,14 @@ export function ServerConnectionProvider({
   useEffect(() => {
     Promise.all([loadServers(), loadDesktopState()])
       .then(([loaded, desktopState]) => {
+        // Neon Agents: on the web the only server is this origin (the `pnpm dev`
+        // proxy to the agents Function). Saved servers are ignored: `/seal`
+        // always returns this tenant's rows.
         const next = desktopState?.servers?.length
           ? desktopState.servers
-          : loaded.length > 0
-            ? loaded
-            : isDesktop
-              ? []
-              : [currentServer()]
+          : !isDesktop
+            ? [currentServer()]
+            : loaded
         const active =
           desktopState?.activeServer ??
           (desktopState?.selectedServerId
@@ -211,6 +212,13 @@ export function ServerConnectionProvider({
 
     let cancelled = false
     let checked = false
+    // Neon Agents: this goes through the `pnpm dev` proxy to the agents
+    // Function, where one poll can be slow (cold start). Flipping `connected`
+    // tears down every collection while hooks still use them (TanStack DB
+    // errors 152/245), so after a success only 3 consecutive failures count
+    // as offline. The first check reports at once.
+    const MAX_FAILURES = 3
+    let failures = MAX_FAILURES - 1
 
     const check = async () => {
       if (!checked) {
@@ -222,10 +230,11 @@ export function ServerConnectionProvider({
         const res = await serverFetch(
           appendPathToUrl(activeServer.url, `/_electric/health`),
           {
-            signal: AbortSignal.timeout(3000),
+            signal: AbortSignal.timeout(10_000),
           }
         )
-        if (!cancelled) {
+        failures = res.ok ? 0 : failures + 1
+        if (!cancelled && (res.ok || failures >= MAX_FAILURES)) {
           checked = true
           const nextConnection = browserConnection(
             activeServer,
@@ -237,7 +246,8 @@ export function ServerConnectionProvider({
           setConnections([nextConnection])
         }
       } catch (error) {
-        if (!cancelled) {
+        failures++
+        if (!cancelled && failures >= MAX_FAILURES) {
           checked = true
           const message =
             error instanceof Error ? error.message : `Connection failed`

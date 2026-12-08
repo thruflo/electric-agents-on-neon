@@ -375,7 +375,7 @@ function GenericChatBody({
       signal: `SIGINT`,
       reason: `Stopped from chat UI`,
     })
-    tx.when(`settled`).catch(() => {
+    tx.isPersisted.promise.catch(() => {
       setStopPending(false)
     })
   }, [canSignal, entityUrl, generationActive, signalEntity, stopPending])

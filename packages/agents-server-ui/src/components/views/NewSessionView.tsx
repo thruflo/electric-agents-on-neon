@@ -387,7 +387,7 @@ export function NewSessionView({
       })
       const entityUrl = `/${typeName}/${name}`
       try {
-        await tx.when(`settled`)
+        await tx.isPersisted.promise
         if (hasInitialAttachments) {
           await sendEntityMessage({
             baseUrl,

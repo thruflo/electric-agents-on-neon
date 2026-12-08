@@ -357,7 +357,7 @@ function ConfigStep({
     (cliStatus?.kind === `manual`
       ? `Found a self-managed electric command at ${cliStatus.path}.`
       : cliStatus?.kind === `managed`
-        ? `The electric command is installed and managed by Neon Agents Desktop.`
+        ? `The electric command is installed and managed by Electric Agents Desktop.`
         : cliStatus?.kind === `shadowed`
           ? `A desktop-managed command exists, but another electric command appears first on PATH.`
           : cliStatus && !cliStatus.installDirOnPath
@@ -368,7 +368,7 @@ function ConfigStep({
     <>
       <StepHeader
         title="Config"
-        description="Choose how Neon Agents should run on this machine."
+        description="Choose how Electric Agents should run on this machine."
       />
       <Section>
         <SectionRow>
@@ -378,7 +378,7 @@ function ConfigStep({
           <label className={styles.rowText} style={{ cursor: `pointer` }}>
             <span className={styles.rowTitle}>Open at login</span>
             <Text size={1} tone="muted">
-              Start Neon Agents when you sign in and keep it available from
+              Start Electric Agents when you sign in and keep it available from
               the system tray.
             </Text>
           </label>
@@ -386,7 +386,7 @@ function ConfigStep({
             <Switch
               checked={launchAtLoginEnabled}
               onCheckedChange={onLaunchAtLoginEnabledChange}
-              ariaLabel="Open Neon Agents at login"
+              ariaLabel="Open Electric Agents at login"
             />
           </span>
         </SectionRow>
@@ -777,7 +777,7 @@ function CodexProviderItem({
             ) : available.length > 0 ? (
               <>
                 <Text size={2} tone="muted">
-                  We found a local ChatGPT / Codex login. Neon Agents will
+                  We found a local ChatGPT / Codex login. Electric Agents will
                   only use it if you approve it.
                 </Text>
                 {available.map((source) => (

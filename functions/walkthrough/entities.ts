@@ -1,24 +1,27 @@
+// The walkthrough's entity registry, from electric's examples/agents-walkthrough/src/index5.ts (electric 3f9809fb0;
+// the "hybrid control flow" step of https://electric.ax/docs/agents/walkthrough). Changes vs upstream: model comes
+// from ./model.ts (AI Gateway when configured), reasoning `high`, and a CLI spawn grant. Shared by the `walkthrough`
+// Function (./index.ts) and scripts/register.ts.
 import { Type, type Static } from '@sinclair/typebox'
-
-import { serve } from '@hono/node-server'
-import { Hono } from 'hono'
 
 import {
   createEntityRegistry,
-  createRuntimeHandler,
   entity,
   passthrough,
+  type EntityTypePermissionGrantDefinition,
   type HandlerContext,
 } from '@electric-ax/agents-runtime'
 
-const PORT = 3000
-const SERVE_URL = `http://localhost:${PORT}`
-const ELECTRIC_AGENTS_URL = `http://localhost:4437`
-const MODEL = `claude-sonnet-4-6`
+import { REASONING, walkthroughModel } from './model.js'
 
-const app = new Hono()
+const MODEL = walkthroughModel()
 
-const registry = createEntityRegistry()
+// Lets the electric-ax CLI (principal `user:<id>`) spawn these types.
+const permissionGrants: Array<EntityTypePermissionGrantDefinition> = [
+  { subject_kind: `principal_kind`, subject_value: `user`, permission: `spawn` },
+]
+
+export const registry = createEntityRegistry()
 
 const genId = () => Math.random().toString()
 
@@ -61,11 +64,13 @@ function createSpawnAssistantTool(ctx: HandlerContext) {
 
 registry.define(`assistant`, {
   description: `A general-purpose AI assistant`,
+  permissionGrants,
   async handler(ctx) {
     ctx.useAgent({
       systemPrompt:
         (ctx.args.systemPrompt as string) || `You are a helpful assistant.`,
       model: MODEL,
+      reasoning: REASONING,
       tools: [],
     })
 
@@ -89,6 +94,17 @@ type FinishedChild = {
   type: string
   run_status: `completed` | `failed`
   response?: string
+}
+
+// The children whose runs finished, in stream order. When several wakes are pending at once (e.g. both debaters
+// finished before the judge's wake was handled) the runtime hands them over as one wake with a `wake_batch`
+// payload (`wakes`: each wake's payload) instead of one `finished_child`.
+function finishedChildren(payload: unknown): FinishedChild[] {
+  const p = payload as
+    | { type?: string; finished_child?: FinishedChild; wakes?: Array<{ finished_child?: FinishedChild }> }
+    | undefined
+  const children = p?.type === `wake_batch` ? (p.wakes ?? []).map((w) => w?.finished_child) : [p?.finished_child]
+  return children.filter((c): c is FinishedChild => c !== undefined)
 }
 
 const startDebateParameters = Type.Object({
@@ -178,6 +194,7 @@ Do not narrate or preface — your reply IS the verdict, and it gets relayed to 
 
 registry.define(`judge`, {
   description: `Coordinates a three-phase debate: arguments, mutual rebuttals, verdict.`,
+  permissionGrants,
   state: {
     debate: { schema: passthrough<Debate>(), primaryKey: `key` },
   },
@@ -193,6 +210,7 @@ registry.define(`judge`, {
       ctx.useAgent({
         systemPrompt: SETUP_PROMPT,
         model: MODEL,
+        reasoning: REASONING,
         tools: [createStartDebateTool(ctx)],
       })
 
@@ -202,78 +220,75 @@ registry.define(`judge`, {
 
     // Ignore wake notifications unless they're from finished children
     // participating in the current debate.
+    //
+    // Return (not ctx.sleep()) after a child wake: the runtime then stays on the wake for its idle timeout and runs
+    // this handler again for a child wake that landed meanwhile. sleep() closes the wake at once, and its ack (our own
+    // state write's offset) also covers such a wake, so it would never be delivered.
 
     let debate = ctx.state.debate.get(`current`)
     if (!debate || debate.phase === `done`) {
       return ctx.sleep()
     }
 
-    const finished_child = (
-      wake.payload as { finished_child?: FinishedChild } | undefined
-    )?.finished_child
-    if (!finished_child) {
-      return ctx.sleep()
-    }
+    for (const finished_child of finishedChildren(wake.payload)) {
+      const side =
+        finished_child.url === debate.aUrl
+          ? `a`
+          : finished_child.url === debate.bUrl
+            ? `b`
+            : null
+      if (!side) continue
 
-    const side =
-      finished_child.url === debate.aUrl
-        ? `a`
-        : finished_child.url === debate.bUrl
-          ? `b`
-          : null
-    if (!side) {
-      return ctx.sleep()
-    }
+      // Record this debater's contribution for the current round.
 
-    // Record this debater's contribution for the current round.
+      if (debate.phase === `arguing`) {
+        ctx.state.debate.update(`current`, (d) => {
+          d.arguments[side] = finished_child.response ?? ``
+        })
+        debate = ctx.state.debate.get(`current`)!
 
-    if (debate.phase === `arguing`) {
+        // Proceed once both debaters have reported for this round.
+
+        if (
+          debate.arguments.a !== undefined &&
+          debate.arguments.b !== undefined
+        ) {
+          ctx.send(debate.aUrl, rebut(debate.arguments.b))
+          ctx.send(debate.bUrl, rebut(debate.arguments.a))
+
+          ctx.state.debate.update(`current`, (d) => {
+            d.phase = `critiquing`
+          })
+          debate = ctx.state.debate.get(`current`)!
+        }
+        continue
+      }
+
+      // We're in `phase === 'critiquing'`, wait until both are in.
+
       ctx.state.debate.update(`current`, (d) => {
-        d.arguments[side] = finished_child.response ?? ``
+        d.rebuttals[side] = true
       })
       debate = ctx.state.debate.get(`current`)!
 
-      // Proceed once both debaters have reported for this round.
+      if (!debate.rebuttals.a || !debate.rebuttals.b) continue
 
-      if (
-        debate.arguments.a !== undefined &&
-        debate.arguments.b !== undefined
-      ) {
-        ctx.send(debate.aUrl, rebut(debate.arguments.b))
-        ctx.send(debate.bUrl, rebut(debate.arguments.a))
+      // Flip the phase to 'done' and have the LLM write the verdict as its reply.
 
-        ctx.state.debate.update(`current`, (d) => {
-          d.phase = `critiquing`
-        })
-      }
+      ctx.state.debate.update(`current`, (d) => {
+        d.phase = `done`
+      })
 
-      return ctx.sleep()
+      ctx.useAgent({
+        systemPrompt: VERDICT_PROMPT,
+        model: MODEL,
+        reasoning: REASONING,
+        tools: [],
+      })
+
+      await ctx.agent.run()
+      return
     }
-
-    // We're in `phase === 'critiquing'`, wait until both are in.
-
-    ctx.state.debate.update(`current`, (d) => {
-      d.rebuttals[side] = true
-    })
-    debate = ctx.state.debate.get(`current`)!
-
-    if (!debate.rebuttals.a || !debate.rebuttals.b) {
-      return ctx.sleep()
-    }
-
-    // Flip the phase to 'done' and have the LLM write the verdict as its reply.
-
-    ctx.state.debate.update(`current`, (d) => {
-      d.phase = `done`
-    })
-
-    ctx.useAgent({
-      systemPrompt: VERDICT_PROMPT,
-      model: MODEL,
-      tools: [],
-    })
-
-    await ctx.agent.run()
   },
 })
 
@@ -316,24 +331,25 @@ function createSpawnJudgeTool(ctx: HandlerContext) {
 
 registry.define(`manager`, {
   description: `Delegates to assistants and judges and relays their results to the user.`,
+  permissionGrants,
   async handler(ctx, wake) {
     if (wake.type === `wake`) {
-      const finishedChild = (
-        wake.payload as { finished_child?: FinishedChild } | undefined
-      )?.finished_child
-
-      if (
-        finishedChild?.type === `judge` &&
-        finishedChild.run_status === `completed`
-      ) {
-        const judge = await ctx.observe(entity(finishedChild.url))
-
+      // Stay quiet while every finished child is a judge whose debate is still running (its setup run finished).
+      const children = finishedChildren(wake.payload)
+      let debateRunning = children.length > 0
+      for (const child of children) {
+        if (child.type !== `judge` || child.run_status !== `completed`) {
+          debateRunning = false
+          break
+        }
+        const judge = await ctx.observe(entity(child.url))
         const debate = judge.db.collections.debate.get(`current`) as
           | Debate
           | undefined
-        if (debate?.phase !== `done`) {
-          return ctx.sleep()
-        }
+        if (debate?.phase === `done`) debateRunning = false
+      }
+      if (debateRunning) {
+        return ctx.sleep()
       }
     }
 
@@ -347,6 +363,7 @@ registry.define(`manager`, {
         When asked direct questions, answer them yourself.
       `,
       model: MODEL,
+      reasoning: REASONING,
       tools: [createSpawnAssistantTool(ctx), createSpawnJudgeTool(ctx)],
     })
 
@@ -354,28 +371,3 @@ registry.define(`manager`, {
   },
 })
 
-const runtime = createRuntimeHandler({
-  baseUrl: ELECTRIC_AGENTS_URL,
-  serveEndpoint: `${SERVE_URL}/electric-agents`,
-  registry,
-})
-
-app.get(`/`, (c) => {
-  return c.text(`Hello Hono!`)
-})
-
-app.post(`/electric-agents`, (c) => {
-  return runtime.handleWebhookRequest(c.req.raw)
-})
-
-serve(
-  {
-    fetch: app.fetch,
-    port: PORT,
-  },
-  (info) => {
-    console.log(`Server is running on http://localhost:${info.port}`)
-
-    runtime.registerTypes().catch(console.error)
-  }
-)

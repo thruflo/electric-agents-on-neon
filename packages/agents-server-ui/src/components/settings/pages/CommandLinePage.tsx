@@ -216,9 +216,9 @@ function statusDescription(status: ElectricCliStatus | null): string {
   if (!status) return `Checking for the electric command.`
   switch (status.kind) {
     case `managed`:
-      return `The electric command is installed and managed by Neon Agents Desktop.`
+      return `The electric command is installed and managed by Electric Agents Desktop.`
     case `manual`:
-      return `A self-managed electric command was found. Neon Agents Desktop will not overwrite it.`
+      return `A self-managed electric command was found. Electric Agents Desktop will not overwrite it.`
     case `shadowed`:
       return `A desktop-managed command exists, but another electric command appears earlier on PATH.`
     case `broken`:

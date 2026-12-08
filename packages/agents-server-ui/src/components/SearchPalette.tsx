@@ -382,7 +382,7 @@ export function SearchPalette(): React.ReactElement | null {
               return false
             }
             const tx = killEntity(activeTile.entityUrl)
-            tx.when(`settled`).catch(() => {})
+            tx.isPersisted.promise.catch(() => {})
           },
         })
       }

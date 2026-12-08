@@ -97,7 +97,8 @@ export function SettingsSidebar({
           id: `servers`,
           label: `Servers`,
           icon: <Icon icon={Server} size={2} />,
-          visible: true,
+          // Neon Agents: the web console only talks to its own origin.
+          visible: isDesktop,
         },
         {
           id: `credentials`,

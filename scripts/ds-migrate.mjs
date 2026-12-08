@@ -4,13 +4,12 @@ import { Pool } from 'pg';
 import { migrate } from '@neon/durable-streams/migrations';
 import { createS3ChunkStorage } from '@neon/durable-streams/s3';
 import { initializeSubscriptions, parseSubscriptionKeyring } from '@neon/durable-streams/subscriptions';
+import { directDbUrl } from './env-file.mjs';
 
 for (const name of ['DATABASE_URL_UNPOOLED', 'NEON_BRANCH_ID', 'DURABLE_STREAMS_KEYRING', 'AWS_ENDPOINT_URL_S3', 'AWS_REGION']) {
   if (!process.env[name]) throw new Error(`Missing initialization configuration: ${name}`);
 }
-const databaseUrl = new URL(process.env.DATABASE_URL_UNPOOLED);
-databaseUrl.searchParams.set('sslmode', 'verify-full');
-const pool = new Pool({ connectionString: databaseUrl.href, max: 1 });
+const pool = new Pool({ connectionString: directDbUrl(), max: 1 });
 const objects = createS3ChunkStorage({
   endpoint: process.env.AWS_ENDPOINT_URL_S3,
   region: process.env.AWS_REGION,

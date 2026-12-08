@@ -141,15 +141,18 @@ export function GeneralPage(): React.ReactElement {
               }
             />
           )}
-          <SettingsLinkRow
-            icon={Server}
-            label="Servers"
-            description="Connect to local, self-hosted, and Electric Cloud agents servers."
-            category="servers"
-            onNavigate={(category) =>
-              navigate({ to: `/settings/$category`, params: { category } })
-            }
-          />
+          {/* Neon Agents: no server management on the web (one server). */}
+          {isDesktop && (
+            <SettingsLinkRow
+              icon={Server}
+              label="Servers"
+              description="Connect to local, self-hosted, and Electric Cloud agents servers."
+              category="servers"
+              onNavigate={(category) =>
+                navigate({ to: `/settings/$category`, params: { category } })
+              }
+            />
+          )}
           <SettingsLinkRow
             icon={KeyRound}
             label="Credentials"
@@ -211,7 +214,7 @@ export function GeneralPage(): React.ReactElement {
               description={
                 launchAtLoginError ??
                 launchAtLogin?.reason ??
-                `Start Neon Agents when you sign in and keep the runtime available from the system tray.`
+                `Start Electric Agents when you sign in and keep the runtime available from the system tray.`
               }
               control={
                 <Switch
@@ -224,7 +227,7 @@ export function GeneralPage(): React.ReactElement {
                   onCheckedChange={(checked) => {
                     void handleLaunchAtLoginChange(checked)
                   }}
-                  ariaLabel="Open Neon Agents at login"
+                  ariaLabel="Open Electric Agents at login"
                 />
               }
             />
@@ -297,7 +300,7 @@ export function GeneralPage(): React.ReactElement {
           if (!isClearing) setShowResetConfirm(open)
         }}
         title="Clear all local data?"
-        description="This deletes saved settings, API keys, server connections, and sign-in state. Neon Agents will restart and return to the onboarding flow."
+        description="This deletes saved settings, API keys, server connections, and sign-in state. Electric Agents will restart and return to the onboarding flow."
         confirmLabel="Clear data and restart"
         loadingLabel="Restarting..."
         confirmTone="danger"

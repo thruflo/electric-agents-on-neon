@@ -20,3 +20,10 @@ if (!(`isPersisted` in proto)) {
     },
   })
 }
+
+declare module '@tanstack/db' {
+  interface Transaction<T extends object = Record<string, unknown>> {
+    /** TanStack DB 0.6 accessor, restored above: same as `when('settled')`. */
+    readonly isPersisted: { promise: Promise<Transaction<T>> }
+  }
+}

@@ -248,7 +248,7 @@ export function MessageInput({
         onSend?.()
         setValue(``)
         onClearCommentTarget?.()
-        tx.when(`settled`).catch((err: Error) => {
+        tx.isPersisted.promise.catch((err: Error) => {
           setError(err.message)
           setValue((current) => (current ? current : text))
         })
@@ -283,7 +283,7 @@ export function MessageInput({
       setValue(``)
       clearAttachments()
       setEditingMessage(null)
-      tx.when(`settled`).catch((err: Error) => {
+      tx.isPersisted.promise.catch((err: Error) => {
         setError(err.message)
         if (!editingMessage) {
           setValue((current) => (current ? current : text))
@@ -330,7 +330,7 @@ export function MessageInput({
         key: message.key,
         mode: `paused`,
         status: `pending`,
-      }).when(`settled`).catch((err: Error) => {
+      }).isPersisted.promise.catch((err: Error) => {
         setError(err.message)
       })
       setEditingMessage({ key: message.key, originalText: text })
@@ -346,7 +346,7 @@ export function MessageInput({
         key: editingMessage.key,
         mode: `queued`,
         status: `pending`,
-      }).when(`settled`).catch((err: Error) => {
+      }).isPersisted.promise.catch((err: Error) => {
         setError(err.message)
       })
     }
@@ -360,7 +360,7 @@ export function MessageInput({
       if (inputDisabled) return
       if (!deleteAction) return
       setError(null)
-      deleteAction({ key }).when(`settled`).catch((err: Error) => {
+      deleteAction({ key }).isPersisted.promise.catch((err: Error) => {
         setError(err.message)
       })
       if (editingMessage?.key === key) cancelEditing()
@@ -373,7 +373,7 @@ export function MessageInput({
       if (inputDisabled) return
       if (!steerAction) return
       setError(null)
-      steerAction({ key }).when(`settled`).catch((err: Error) => {
+      steerAction({ key }).isPersisted.promise.catch((err: Error) => {
         setError(err.message)
       })
       if (editingMessage?.key === key) cancelEditing()
@@ -385,7 +385,7 @@ export function MessageInput({
       if (inputDisabled) return
       if (!updateAction) return
       setError(null)
-      updateAction({ key, position }).when(`settled`).catch(
+      updateAction({ key, position }).isPersisted.promise.catch(
         (err: Error) => {
           setError(err.message)
         }

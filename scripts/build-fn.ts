@@ -1,16 +1,18 @@
-// Custom bundler for the `horton` Function (neon's built-in esbuild step has no plugin/alias hook).
-// Same esbuild options as `neon functions deploy` (utils/esbuild.js: bundle, esm, node, minify, CJS-interop
-// banner) plus one plugin that rewrites three dependency lines at bundle time (no pnpm patch):
-//  - jsdom (pulled in by agents-runtime's fetch_url tool) loads two files relative to its own dir at module load
-//    (default-stylesheet.css, require.resolve('./xhr-sync-worker.js')); bundled, those paths don't exist and the
-//    Function crashes on import. Inline the stylesheet; drop the (unused) sync-XHR worker path.
-//  - agents-runtime tools.js requires turndown-plugin-gfm via createRequire + template literal (not bundled).
-// better-sqlite3 / sqlite-vec need nothing: they bundle, and their native addons only load if Horton's docs
-// knowledge base exists, which it doesn't in the Function.
-// Usage: `tsx scripts/build-fn.ts horton` -> .build/horton/index.mjs (deploy with --no-bundle);
-//        neon.ts uses buildFunction() as the horton `bundler`.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+// Bundler for the Functions that need esbuild plugins (neon.ts `bundler:`; neon's own esbuild step has no plugin or
+// alias hook). Same esbuild options as `neon functions deploy` (utils/esbuild.js: bundle, esm, node, minify, CJS-interop
+// banner) plus per-Function plugins:
+//  - agents: embed-migrations (functions/agents/migrations.ts -> agents-server's drizzle/ files inlined, written to tmp
+//    at start) and stub-embedded-streams (agents-server imports DurableStreamTestServer, i.e. @durable-streams/server
+//    -> lmdb, a native addon, only for its embedded dev streams server, unused here: stubbed so lmdb isn't bundled).
+//  - horton: dedupe-pi, and bundle-fixes, which rewrites three dependency lines at bundle time (no pnpm patch):
+//    - jsdom (pulled in by agents-runtime's fetch_url tool) loads two files relative to its own dir at module load
+//      (default-stylesheet.css, require.resolve('./xhr-sync-worker.js')); bundled, those paths don't exist and the
+//      Function crashes on import. Inline the stylesheet; drop the (unused) sync-XHR worker path.
+//    - agents-runtime tools.js requires turndown-plugin-gfm via createRequire + template literal (not bundled).
+//    better-sqlite3 / sqlite-vec need nothing: they bundle, and their native addons only load if Horton's docs
+//    knowledge base exists, which it doesn't in the Function.
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import * as esbuild from 'esbuild';
@@ -20,6 +22,37 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BANNER =
   "import{createRequire as ___cr}from'module';import{fileURLToPath as ___f}from'url';import{dirname as ___d}from'path';" +
   'const require=___cr(import.meta.url);const __filename=___f(import.meta.url);const __dirname=___d(__filename);';
+
+function readTree(dir: string, root = dir, out: Record<string, string> = {}) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) readTree(p, root, out);
+    else out[relative(root, p)] = readFileSync(p, 'utf8');
+  }
+  return out;
+}
+
+const embedMigrations: Plugin = {
+  name: 'embed-migrations',
+  setup(build) {
+    const serverPkg = createRequire(join(ROOT, 'functions', 'agents', 'index.ts')).resolve('@electric-ax/agents-server/package.json');
+    build.onLoad({ filter: /functions[\\/]agents[\\/]migrations\.ts$/ }, () => ({
+      contents: `export const embeddedMigrations = ${JSON.stringify(readTree(join(dirname(serverPkg), 'drizzle')))};`,
+      loader: 'js',
+    }));
+  },
+};
+
+const stubEmbeddedStreams: Plugin = {
+  name: 'stub-embedded-streams',
+  setup(build) {
+    build.onResolve({ filter: /^@durable-streams\/server$/ }, () => ({ path: 'stub', namespace: 'stub-ds-server' }));
+    build.onLoad({ filter: /.*/, namespace: 'stub-ds-server' }, () => ({
+      contents: 'export class DurableStreamTestServer { constructor() { throw new Error("embedded Durable Streams server is not bundled"); } }',
+      loader: 'js',
+    }));
+  },
+};
 
 // jsdom file -> [pattern, replacement(file path)]. Each must match exactly once (fail loudly if jsdom changes).
 const JSDOM_FIXES: Array<[RegExp, RegExp, (file: string) => string]> = [
@@ -75,7 +108,12 @@ const dedupePi: Plugin = {
   },
 };
 
-export async function buildFunction(slug = 'horton'): Promise<Record<string, Uint8Array>> {
+const PLUGINS = {
+  agents: [embedMigrations, stubEmbeddedStreams],
+  horton: [dedupePi, bundleFixes],
+} satisfies Record<string, Plugin[]>;
+
+export async function buildFunction(slug: keyof typeof PLUGINS): Promise<Record<string, Uint8Array>> {
   const result = await esbuild.build({
     entryPoints: [join(ROOT, 'functions', slug, 'index.ts')],
     bundle: true,
@@ -85,17 +123,8 @@ export async function buildFunction(slug = 'horton'): Promise<Record<string, Uin
     format: 'esm',
     platform: 'node',
     banner: { js: BANNER },
-    plugins: [dedupePi, bundleFixes],
+    plugins: PLUGINS[slug],
     logLevel: 'warning',
   });
   return { 'index.mjs': result.outputFiles[0].contents };
-}
-
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const slug = process.argv[2] ?? 'horton';
-  const files = await buildFunction(slug);
-  const outDir = join(ROOT, '.build', slug);
-  mkdirSync(outDir, { recursive: true });
-  for (const [name, bytes] of Object.entries(files)) writeFileSync(join(outDir, name), bytes);
-  console.log(`[build-fn] ${slug} -> .build/${slug}/index.mjs (${(files['index.mjs'].length / 1e6).toFixed(1)} MB)`);
 }

@@ -5,7 +5,9 @@
 // toolbar off via the floating widget if it gets in the way; the
 // instrumentation keeps running so the in-DOM render highlights
 // still work.
-if (import.meta.env.DEV) {
+// Neon Agents: opt-in (VITE_REACT_SCAN=true), since `pnpm dev` is the everyday
+// console here; react-scan adds an overlay and pings react-grab.com.
+if (import.meta.env.DEV && import.meta.env.VITE_REACT_SCAN === `true`) {
   // eslint-disable-next-line quotes -- dynamic `import()` requires a plain string literal
   const { scan } = await import('react-scan')
   scan({ enabled: true })

@@ -1,9 +1,9 @@
 // Look up deployed Function URLs and write them to .env:
-// DS_URL (durablestreams), WALKTHROUGH_URL, HORTON_URL. Run after `pnpm neon:deploy`.
+// DS_URL (durablestreams), WALKTHROUGH_URL, HORTON_URL, AGENTS_URL. Run after `pnpm neon:deploy`.
 import { execFileSync } from 'node:child_process';
 import { upsertEnv } from './env-file.mjs';
 
-const vars = { durablestreams: 'DS_URL', walkthrough: 'WALKTHROUGH_URL', horton: 'HORTON_URL' };
+const vars = { durablestreams: 'DS_URL', walkthrough: 'WALKTHROUGH_URL', horton: 'HORTON_URL', agents: 'AGENTS_URL' };
 const values = {};
 for (const [slug, key] of Object.entries(vars)) {
   const out = execFileSync('neon', ['functions', 'get', slug, '--output', 'json'], { encoding: 'utf8' });

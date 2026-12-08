@@ -11,17 +11,13 @@
     "ds:migrate": "node --env-file=.env scripts/ds-migrate.mjs",
     "ds:token": "node scripts/ds-token.mjs",
     "neon:deploy": "neon deploy --env .env --no-env-pull",
+    "bootstrap": "node scripts/bootstrap.mjs",
     "dev": "node scripts/dev.mjs",
     "fn:urls": "node scripts/fn-urls.mjs",
     "ds:smoke": "bash scripts/ds-smoke.sh",
-    "smoke:local": "bash scripts/smoke-local.sh",
     "register": "tsx --env-file=.env scripts/register.ts",
     "smoke:walkthrough": "bash scripts/smoke-walkthrough.sh",
-    "smoke:horton": "bash scripts/smoke-horton.sh",
-    "build:fn": "tsx scripts/build-fn.ts",
-    "ui:build": "pnpm --filter @neon-agents/agents-server-ui build",
-    "ui:dev": "pnpm --filter @neon-agents/agents-server-ui dev",
-    "seal:check": "node scripts/seal-check.mjs"
+    "smoke:horton": "bash scripts/smoke-horton.sh"
   },
   "devDependencies": {
     "@electric-ax/agents-runtime": "^0.6.3",
@@ -41,6 +37,7 @@
     "@neon/env": "^2.1.21",
     "@neon/functions": "0.11.0",
     "@neon/realtime": "^0.2.3",
+    "@sinclair/typebox": "^0.34.49",
     "@types/pg": "8.23.1",
     "pg": "8.23.1"
   }

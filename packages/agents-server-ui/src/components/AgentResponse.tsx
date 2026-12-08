@@ -482,18 +482,15 @@ export const AgentResponseLive = memo(function AgentResponseLive({
   onReplyToToolCall?: (item: EntityTimelineToolCallItem) => void
   onSearchTextChange?: (rowKey: string, text: string) => void
 }): React.ReactElement {
-  const { data: items = [] } = useLiveQuery(
-    (q) => (run.items ? q.from({ item: run.items }) : undefined)
-  )
-  const { data: errors = [] } = useLiveQuery(
-    (q) => (run.errors ? q.from({ error: run.errors }) : undefined)
-  )
+  // The run's child collections directly, not a live query over them: TanStack DB 1.0
+  // disposes them with the parent timeline query, which (unmounting first) would fail a
+  // dependent live query with error 152.
+  const { data: items = [] } = useLiveQuery(() => run.items)
+  const { data: errors = [] } = useLiveQuery(() => run.errors)
   // Subscribe to the run's reasoning rows so the section ticks as
   // each `reasoning_delta` arrives. Empty array for runs without
   // any reasoning content (most non-extended-thinking models).
-  const { data: reasoningRows = [] } = useLiveQuery(
-    (q) => (run.reasoning ? q.from({ reasoning: run.reasoning }) : undefined)
-  )
+  const { data: reasoningRows = [] } = useLiveQuery(() => run.reasoning)
   const reasoningEntries = useMemo<Array<ReasoningEntry>>(
     () =>
       (
